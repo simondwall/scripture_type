@@ -12,6 +12,7 @@ import { pbs, type PersonalBest } from '$lib/stores/pbs.svelte'
 import type { TestMode } from '$lib/stores/settings.svelte'
 import {
   EXTRA_CHAR_LIMIT,
+  accuracyFailReached,
   accuracyFromAttempts,
   consistencyFromSnapshots,
   countCharacters,
@@ -22,7 +23,7 @@ import {
   type Snapshot,
 } from './metrics'
 
-type Status = 'loading' | 'ready' | 'running' | 'finished' | 'error'
+type Status = 'loading' | 'ready' | 'running' | 'finished' | 'failed' | 'error'
 
 interface PbInfo {
   isPb: boolean
@@ -44,6 +45,8 @@ class TypingSession {
   mode = $state<TestMode>('time')
   amount = $state(30)
   filter = $state<VerseFilter>({ ...DEFAULT_FILTER })
+  /** Accuracy percentage at which the test is aborted; 0 disables it. */
+  failAccuracy = $state(0)
 
   index = $state<BibleIndex | null>(null)
 
@@ -93,7 +96,7 @@ class TypingSession {
       this.words,
       this.typed,
       this.activeIndex,
-      this.status === 'finished',
+      this.status === 'finished' || this.status === 'failed',
     )
     // Avoid absurd WPM spikes during the first few keystrokes.
     const duration = this.status === 'running' ? Math.max(this.elapsedMs, 1000) : 0
@@ -108,12 +111,14 @@ class TypingSession {
     mode: TestMode,
     amount: number,
     filter: VerseFilter = this.filter,
+    failAccuracy: number = this.failAccuracy,
   ): Promise<void> {
     const token = ++this.#token
     this.#stopTimer()
     this.mode = mode
     this.amount = amount
     this.filter = { ...filter }
+    this.failAccuracy = failAccuracy
     this.status = 'loading'
     this.error = ''
     this.result = null
@@ -187,7 +192,12 @@ class TypingSession {
   }
 
   insert(text: string): void {
-    if (this.status === 'finished' || this.status === 'loading' || this.status === 'error') {
+    if (
+      this.status === 'finished' ||
+      this.status === 'failed' ||
+      this.status === 'loading' ||
+      this.status === 'error'
+    ) {
       return
     }
     if (this.mode === 'time' && this.status === 'running' && this.elapsedMs >= this.amount * 1000) {
@@ -201,7 +211,7 @@ class TypingSession {
       } else if (char.length === 1 && !char.match(/[\u0000-\u001f\u007f]/)) {
         this.#typeChar(char)
       }
-      if ((this.status as string) === 'finished') return
+      if ((this.status as string) === 'finished' || (this.status as string) === 'failed') return
     }
   }
 
@@ -236,6 +246,8 @@ class TypingSession {
     })
     this.typed[this.activeIndex] = value + char
 
+    if (this.#checkAccuracyFail()) return
+
     if (
       this.activeIndex === this.words.length - 1 &&
       this.typed[this.activeIndex] === word.text
@@ -255,6 +267,8 @@ class TypingSession {
       at: Math.max(0, performance.now() - this.#startedAt),
       space: true,
     })
+
+    if (this.#checkAccuracyFail()) return
 
     if (this.activeIndex >= this.words.length - 1) {
       this.#finish()
@@ -310,15 +324,26 @@ class TypingSession {
     })
   }
 
-  #finish(): void {
-    if (this.status === 'finished') return
+  #checkAccuracyFail(): boolean {
+    if (this.failAccuracy <= 0) return false
+    if (!accuracyFailReached(this.#attempts, this.failAccuracy)) return false
+    this.#finish(`Genauigkeit unter ${this.failAccuracy} %`)
+    return true
+  }
+
+  #finish(failureReason: string | null = null): void {
+    if (this.status === 'finished' || this.status === 'failed') return
+    const failed = failureReason !== null
     const now = performance.now()
     this.elapsedMs = Math.max(0, now - this.#startedAt)
     this.#stopTimer()
-    this.status = 'finished'
+    this.status = failed ? 'failed' : 'finished'
 
-    const durationMs =
-      this.mode === 'time' ? this.amount * 1000 : Math.max(1, this.elapsedMs)
+    const durationMs = failed
+      ? Math.max(1, this.elapsedMs)
+      : this.mode === 'time'
+        ? this.amount * 1000
+        : Math.max(1, this.elapsedMs)
     const counts = countCharacters(this.words, this.typed, this.activeIndex, true)
     const wpm = wpmFromChars(counts.correctChars, durationMs)
     const raw = wpmFromChars(counts.rawChars, durationMs)
@@ -357,13 +382,19 @@ class TypingSession {
       endRef,
       reference: this.index ? formatRange(startRef, endRef, this.index) : '',
       finishedAt: new Date().toISOString(),
+      failed,
+      failureReason,
     }
 
     this.result = result
-    const submitted = pbs.submit(this.mode, this.amount, result)
-    this.pbInfo = {
-      ...submitted,
-      current: pbs.get(this.mode, this.amount)!,
+    if (failed) {
+      this.pbInfo = null
+    } else {
+      const submitted = pbs.submit(this.mode, this.amount, result)
+      this.pbInfo = {
+        ...submitted,
+        current: pbs.get(this.mode, this.amount)!,
+      }
     }
     this.elapsedMs = durationMs
   }

@@ -8,7 +8,9 @@
 
   const running = $derived(test.status === 'running')
   const loading = $derived(test.status === 'loading')
-  const finished = $derived(test.status === 'finished' && test.result !== null)
+  const finished = $derived(
+    (test.status === 'finished' || test.status === 'failed') && test.result !== null,
+  )
   const failed = $derived(test.status === 'error')
 </script>
 
@@ -39,6 +41,14 @@
     <div class="verse-meta">
       {#if test.filterActive}
         <span class="verse-filter" title={test.filterDescription}>{test.filterSummary}</span>
+      {/if}
+      {#if test.failAccuracy > 0}
+        <span
+          class="verse-fail"
+          title={`Test wird bei Genauigkeit unter ${test.failAccuracy} % abgebrochen`}
+        >
+          Min. {test.failAccuracy} %
+        </span>
       {/if}
       <span class="verse-translation">ELB 1905</span>
     </div>

@@ -39,9 +39,13 @@ export interface Result {
   endRef: VerseRef
   reference: string
   finishedAt: string
+  failed: boolean
+  failureReason: string | null
 }
 
 export const EXTRA_CHAR_LIMIT = 8
+/** Never fail a test based on a handful of keystrokes. */
+export const MIN_ACCURACY_FAIL_ATTEMPTS = 10
 
 export function countCharacters(
   words: PassageWord[],
@@ -104,6 +108,15 @@ export function accuracyFromAttempts(attempts: Attempt[]): number {
   if (!attempts.length) return 0
   const correct = attempts.reduce((sum, attempt) => sum + (attempt.correct ? 1 : 0), 0)
   return (correct / attempts.length) * 100
+}
+
+export function accuracyFailReached(
+  attempts: Attempt[],
+  threshold: number,
+  minAttempts = MIN_ACCURACY_FAIL_ATTEMPTS,
+): boolean {
+  if (threshold <= 0 || attempts.length < minAttempts) return false
+  return accuracyFromAttempts(attempts) < threshold
 }
 
 export function consistencyFromSnapshots(snapshots: Snapshot[]): number {

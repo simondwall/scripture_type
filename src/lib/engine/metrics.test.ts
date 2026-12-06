@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { PassageWord } from '$lib/bible/types'
 import {
+  MIN_ACCURACY_FAIL_ATTEMPTS,
+  accuracyFailReached,
   accuracyFromAttempts,
   consistencyFromSnapshots,
   countCharacters,
@@ -63,6 +65,33 @@ describe('accuracy', () => {
 
   it('returns zero without attempts', () => {
     expect(accuracyFromAttempts([])).toBe(0)
+  })
+})
+
+describe('accuracy fail condition', () => {
+  const attemptList = (correct: number, total: number): Attempt[] =>
+    Array.from({ length: total }, (_, i) => ({
+      correct: i < correct,
+      at: i * 100,
+      space: false,
+    }))
+
+  it('does not fail before the minimum number of keystrokes', () => {
+    expect(MIN_ACCURACY_FAIL_ATTEMPTS).toBe(10)
+    expect(accuracyFailReached(attemptList(0, 9), 90)).toBe(false)
+    expect(accuracyFailReached(attemptList(0, 10), 90)).toBe(true)
+  })
+
+  it('fails strictly below the threshold', () => {
+    expect(accuracyFailReached(attemptList(9, 10), 90)).toBe(false)
+    expect(accuracyFailReached(attemptList(8, 10), 90)).toBe(true)
+    expect(accuracyFailReached(attemptList(18, 20), 95)).toBe(true)
+    expect(accuracyFailReached(attemptList(19, 20), 95)).toBe(false)
+    expect(accuracyFailReached(attemptList(20, 20), 95)).toBe(false)
+  })
+
+  it('is disabled at zero', () => {
+    expect(accuracyFailReached(attemptList(0, 50), 0)).toBe(false)
   })
 })
 

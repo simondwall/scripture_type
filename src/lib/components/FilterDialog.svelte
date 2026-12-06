@@ -68,7 +68,12 @@
     settings.set({ scope: draftScope, verseLength: draftLength })
     const mode = settings.value.mode
     const amount = mode === 'time' ? settings.value.time : settings.value.words
-    void test.start(mode, amount, { scope: draftScope, length: draftLength })
+    void test.start(
+      mode,
+      amount,
+      { scope: draftScope, length: draftLength },
+      settings.value.failAccuracy,
+    )
     open = false
   }
 </script>

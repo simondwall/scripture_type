@@ -9,6 +9,9 @@ und shadcn-svelte. Läuft vollständig statisch auf GitHub Pages.
 - **Zeitmodus** (15/30/60/120 s) und **Wörtermodus** (10/25/50/100)
 - **Versfilter**: ganze Bibel, Altes/Neues Testament oder ein einzelnes Buch;
   zusätzlich nach Verslänge (kurz 1–17, mittel 18–29, lang 30+ Wörter)
+- **Abbruchbedingung**: Test endet automatisch, wenn die Genauigkeit unter
+  80/85/90/95 % fällt (geprüft ab 10 Anschlägen); abgebrochene Tests werden
+  nicht als Bestleistung gespeichert
 - Abschnitte aus fortlaufenden Versen; bei aktivem Filter werden nicht passende
   Verse ausgelassen (die Referenz zeigt weiterhin die Spanne des Abschnitts)
 - Live-WPM, Genauigkeit, Countdown, animierter Cursor und Zeilenfokus

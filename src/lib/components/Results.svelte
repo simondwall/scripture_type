@@ -4,13 +4,14 @@
   import { pbs } from '$lib/stores/pbs.svelte'
   import { Badge } from '$lib/components/ui/badge'
   import { Button } from '$lib/components/ui/button'
-  import { ArrowRight, RotateCcw } from '@lucide/svelte'
+  import { ArrowRight, RotateCcw, TriangleAlert } from '@lucide/svelte'
   import ResultChart from './ResultChart.svelte'
 
   const nf = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 })
   const nf0 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 })
 
   const result = $derived(test.result)
+  const failed = $derived(result?.failed ?? false)
   const pbInfo = $derived(test.pbInfo)
   const best = $derived(result ? pbs.get(result.mode, result.amount) : undefined)
   const modeLabel = $derived(
@@ -30,14 +31,18 @@
   <div class="results">
     <header class="results-header">
       <div>
-        <p class="results-eyebrow">
-          Ergebnis · {modeLabel}{test.filterActive ? ` · ${test.filterDescription}` : ''}
+        <p class="results-eyebrow" class:failed-eyebrow={failed}>
+          {failed ? 'Test abgebrochen' : 'Ergebnis'} · {modeLabel}{test.filterActive
+            ? ` · ${test.filterDescription}`
+            : ''}
         </p>
-        <h1 class="results-title">Geschafft.</h1>
+        <h1 class="results-title">{failed ? 'Abgebrochen.' : 'Geschafft.'}</h1>
         <p class="results-reference">{result.reference}</p>
       </div>
       <div class="results-badges">
-        {#if pbInfo?.isPb}
+        {#if failed}
+          <Badge class="fail-badge">Nicht gewertet</Badge>
+        {:else if pbInfo?.isPb}
           <Badge class="pb-badge">Neue Bestleistung</Badge>
           {#if pbInfo.previous}
             <span class="pb-previous">vorher {nf.format(pbInfo.previous.wpm)} WPM</span>
@@ -47,6 +52,18 @@
         {/if}
       </div>
     </header>
+
+    {#if failed}
+      <div class="fail-banner">
+        <TriangleAlert size={18} strokeWidth={1.9} />
+        <div>
+          <strong>{result.failureReason}</strong>
+          <span>
+            Der Test wurde vorzeitig beendet und nicht als Bestleistung gespeichert.
+          </span>
+        </div>
+      </div>
+    {/if}
 
     <div class="results-hero">
       <div class="hero-stat">
@@ -90,7 +107,9 @@
       </div>
     </div>
 
-    <ResultChart snapshots={result.snapshots} />
+    {#if !failed}
+      <ResultChart snapshots={result.snapshots} />
+    {/if}
 
     <div class="results-actions">
       <Button variant="outline" onclick={() => test.retrySame()}>

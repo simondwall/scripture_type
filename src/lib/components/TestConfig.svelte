@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { SlidersHorizontal } from '@lucide/svelte'
+  import { SlidersHorizontal, TriangleAlert } from '@lucide/svelte'
   import { ToggleGroup, ToggleGroupItem } from '$lib/components/ui/toggle-group'
   import { Separator } from '$lib/components/ui/separator'
   import { test } from '$lib/engine/session.svelte'
   import { round } from '$lib/engine/metrics'
   import { pbs } from '$lib/stores/pbs.svelte'
+  import FailDialog from './FailDialog.svelte'
   import FilterDialog from './FilterDialog.svelte'
   import {
     filterFromSettings,
@@ -15,6 +16,7 @@
   } from '$lib/stores/settings.svelte'
 
   let filterOpen = $state(false)
+  let failOpen = $state(false)
 
   const amount = $derived(
     settings.value.mode === 'time' ? settings.value.time : settings.value.words,
@@ -30,6 +32,7 @@
       mode,
       mode === 'time' ? settings.value.time : settings.value.words,
       filterFromSettings(settings.value),
+      settings.value.failAccuracy,
     )
   }
 
@@ -41,7 +44,12 @@
     } else {
       settings.set({ words: next })
     }
-    test.start(settings.value.mode, next, filterFromSettings(settings.value))
+    test.start(
+      settings.value.mode,
+      next,
+      filterFromSettings(settings.value),
+      settings.value.failAccuracy,
+    )
   }
 </script>
 
@@ -91,6 +99,24 @@
         {test.filterActive ? test.filterSummary : 'Filter'}
       </span>
     </button>
+
+    <button
+      type="button"
+      class="filter-trigger fail"
+      class:active={settings.value.failAccuracy > 0}
+      onclick={() => (failOpen = true)}
+      title={settings.value.failAccuracy > 0
+        ? `Abbruch bei Genauigkeit unter ${settings.value.failAccuracy} %`
+        : 'Abbruchbedingung festlegen'}
+      aria-label={settings.value.failAccuracy > 0
+        ? `Abbruch bei Genauigkeit unter ${settings.value.failAccuracy} %`
+        : 'Abbruchbedingung festlegen'}
+    >
+      <TriangleAlert size={14} strokeWidth={1.9} />
+      <span class="filter-trigger-text">
+        {settings.value.failAccuracy > 0 ? `${settings.value.failAccuracy} %` : 'Abbruch'}
+      </span>
+    </button>
   </div>
 
   <div class="test-config-pb">
@@ -104,3 +130,4 @@
 </div>
 
 <FilterDialog bind:open={filterOpen} />
+<FailDialog bind:open={failOpen} />

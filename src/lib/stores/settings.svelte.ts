@@ -16,11 +16,14 @@ export interface Settings {
   words: number
   scope: VerseScope
   verseLength: VerseLength
+  /** Abort when accuracy falls below this percentage. 0 = disabled. */
+  failAccuracy: number
 }
 
 const STORAGE_KEY = 'scripturetype:settings:v1'
 const TIME_OPTIONS = [15, 30, 60, 120]
 const WORD_OPTIONS = [10, 25, 50, 100]
+export const FAIL_ACCURACY_OPTIONS = [0, 80, 85, 90, 95] as const
 
 const defaults: Settings = {
   theme: defaultThemeId,
@@ -29,6 +32,7 @@ const defaults: Settings = {
   words: 25,
   scope: 'all',
   verseLength: 'all',
+  failAccuracy: 0,
 }
 
 function load(): Settings {
@@ -58,6 +62,12 @@ function load(): Settings {
     }
     if (isVerseLength(parsed.verseLength)) {
       settings.verseLength = parsed.verseLength
+    }
+    if (
+      typeof parsed.failAccuracy === 'number' &&
+      (FAIL_ACCURACY_OPTIONS as readonly number[]).includes(parsed.failAccuracy)
+    ) {
+      settings.failAccuracy = parsed.failAccuracy
     }
   } catch {
     // Fall back to defaults for malformed or unavailable storage.

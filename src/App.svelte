@@ -21,7 +21,12 @@
   })
 
   onMount(() => {
-    void test.start(settings.value.mode, amount, filterFromSettings(settings.value))
+    void test.start(
+      settings.value.mode,
+      amount,
+      filterFromSettings(settings.value),
+      settings.value.failAccuracy,
+    )
   })
 
   $effect(() => {
@@ -44,7 +49,10 @@
     const active = document.activeElement
     const typingInput = active instanceof HTMLInputElement && active.classList.contains('typing-input')
     const typingContext =
-      typingInput || test.status === 'running' || test.status === 'finished'
+      typingInput ||
+      test.status === 'running' ||
+      test.status === 'finished' ||
+      test.status === 'failed'
     if (!typingContext) return
 
     event.preventDefault()
