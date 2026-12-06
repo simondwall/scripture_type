@@ -1,0 +1,48 @@
+<script lang="ts">
+  import { test } from '$lib/engine/session.svelte'
+  import { Button } from '$lib/components/ui/button'
+  import LiveStats from './LiveStats.svelte'
+  import Results from './Results.svelte'
+  import TestConfig from './TestConfig.svelte'
+  import TypingArea from './TypingArea.svelte'
+
+  const running = $derived(test.status === 'running')
+  const loading = $derived(test.status === 'loading')
+  const finished = $derived(test.status === 'finished' && test.result !== null)
+  const failed = $derived(test.status === 'error')
+</script>
+
+{#if finished && test.result}
+  <Results />
+{:else if failed}
+  <div class="test-error">
+    <div class="test-error-icon">!</div>
+    <h2>Der Bibeltext konnte nicht geladen werden</h2>
+    <p>{test.error}</p>
+    <Button onclick={() => test.restart()}>Erneut versuchen</Button>
+  </div>
+{:else}
+  <div class="test-toolbar-slot">
+    {#if running}
+      <LiveStats />
+    {:else}
+      <TestConfig />
+    {/if}
+  </div>
+
+  <div class="verse-line">
+    {#if loading}
+      <span class="verse-ref loading-ref">Bibeltext wird geladen …</span>
+    {:else}
+      <span class="verse-ref">{test.reference}</span>
+    {/if}
+    <span class="verse-translation">ELB 1905</span>
+  </div>
+
+  <TypingArea />
+
+  <div class="shortcut-hint">
+    <kbd>Tab</kbd>
+    <span>neuer Abschnitt</span>
+  </div>
+{/if}

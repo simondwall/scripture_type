@@ -1,0 +1,108 @@
+<script lang="ts">
+  import { test } from '$lib/engine/session.svelte'
+  import { formatDuration } from '$lib/engine/metrics'
+  import { pbs } from '$lib/stores/pbs.svelte'
+  import { Badge } from '$lib/components/ui/badge'
+  import { Button } from '$lib/components/ui/button'
+  import { ArrowRight, RotateCcw } from '@lucide/svelte'
+  import ResultChart from './ResultChart.svelte'
+
+  const nf = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 })
+  const nf0 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 })
+
+  const result = $derived(test.result)
+  const pbInfo = $derived(test.pbInfo)
+  const best = $derived(result ? pbs.get(result.mode, result.amount) : undefined)
+  const modeLabel = $derived(
+    result
+      ? result.mode === 'time'
+        ? `${result.amount} Sekunden`
+        : `${result.amount} Wörter`
+      : '',
+  )
+
+  function next() {
+    void test.restart()
+  }
+</script>
+
+{#if result}
+  <div class="results">
+    <header class="results-header">
+      <div>
+        <p class="results-eyebrow">Ergebnis · {modeLabel}</p>
+        <h1 class="results-title">Geschafft.</h1>
+        <p class="results-reference">{result.reference}</p>
+      </div>
+      <div class="results-badges">
+        {#if pbInfo?.isPb}
+          <Badge class="pb-badge">Neue Bestleistung</Badge>
+          {#if pbInfo.previous}
+            <span class="pb-previous">vorher {nf.format(pbInfo.previous.wpm)} WPM</span>
+          {/if}
+        {:else if best}
+          <Badge variant="secondary">Bestleistung {nf.format(best.wpm)} WPM</Badge>
+        {/if}
+      </div>
+    </header>
+
+    <div class="results-hero">
+      <div class="hero-stat">
+        <span class="hero-label">WPM</span>
+        <strong>{nf0.format(result.wpm)}</strong>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-label">Genauigkeit</span>
+        <strong>{nf.format(result.accuracy)}<small>%</small></strong>
+      </div>
+      <div class="hero-stat small">
+        <span class="hero-label">Roh-WPM</span>
+        <strong>{nf0.format(result.raw)}</strong>
+      </div>
+      <div class="hero-stat small">
+        <span class="hero-label">Konsistenz</span>
+        <strong>{nf.format(result.consistency)}<small>%</small></strong>
+      </div>
+    </div>
+
+    <div class="results-meta">
+      <div class="meta-item">
+        <span>Dauer</span>
+        <strong>{formatDuration(result.durationMs)}</strong>
+      </div>
+      <div class="meta-item">
+        <span>Korrekt</span>
+        <strong>{nf0.format(result.counts.correct)}</strong>
+      </div>
+      <div class="meta-item">
+        <span>Fehler</span>
+        <strong>{nf0.format(result.counts.incorrect)}</strong>
+      </div>
+      <div class="meta-item">
+        <span>Extra</span>
+        <strong>{nf0.format(result.counts.extra)}</strong>
+      </div>
+      <div class="meta-item">
+        <span>Verpasst</span>
+        <strong>{nf0.format(result.counts.missed)}</strong>
+      </div>
+    </div>
+
+    <ResultChart snapshots={result.snapshots} />
+
+    <div class="results-actions">
+      <Button variant="outline" onclick={() => test.retrySame()}>
+        <RotateCcw size={16} />
+        Wiederholen
+      </Button>
+      <Button onclick={next}>
+        Nächster Abschnitt
+        <ArrowRight size={16} />
+      </Button>
+    </div>
+    <div class="shortcut-hint results-hint">
+      <kbd>Tab</kbd>
+      <span>nächster Abschnitt</span>
+    </div>
+  </div>
+{/if}

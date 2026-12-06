@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="ScriptureType – ein ruhiger Tipptrainer mit der gemeinfreien Elberfelder Bibel 1905. Alle Daten bleiben lokal im Browser."
+    />
+    <meta name="theme-color" content="#191614" />
+    <title>ScriptureType – Bibel-Tipptrainer</title>
+    <script>
+      // Avoid a bright flash before the app has applied the saved theme.
+      try {
+        var saved = JSON.parse(localStorage.getItem('scripturetype:settings:v1') || '{}')
+        var backgrounds = {
+          scriptorium: '#191614',
+          parchment: '#f3ead6',
+          'serika-dark': '#323437',
+          'serika-light': '#e1e1e3',
+          dracula: '#282a36',
+          nord: '#2e3440',
+          'gruvbox-dark': '#282828',
+          'catppuccin-mocha': '#1e1e2e',
+          'catppuccin-latte': '#eff1f5',
+          'rose-pine': '#191724',
+          everforest: '#2d353b',
+          monokai: '#272822',
+        }
+        document.documentElement.style.background = backgrounds[saved.theme] || '#191614'
+      } catch (error) {
+        document.documentElement.style.background = '#191614'
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

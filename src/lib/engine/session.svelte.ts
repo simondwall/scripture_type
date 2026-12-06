@@ -1,0 +1,344 @@
+import { buildPassage, loadIndex, prefetchRandomBook } from '$lib/bible/api'
+import { formatRange, refKey } from '$lib/bible/refs'
+import type { BibleIndex, PassageWord } from '$lib/bible/types'
+import { pbs, type PersonalBest } from '$lib/stores/pbs.svelte'
+import type { TestMode } from '$lib/stores/settings.svelte'
+import {
+  EXTRA_CHAR_LIMIT,
+  accuracyFromAttempts,
+  consistencyFromSnapshots,
+  countCharacters,
+  wpmFromChars,
+  type Attempt,
+  type CharCounts,
+  type Result,
+  type Snapshot,
+} from './metrics'
+
+type Status = 'loading' | 'ready' | 'running' | 'finished' | 'error'
+
+interface PbInfo {
+  isPb: boolean
+  previous: PersonalBest | null
+  current: PersonalBest
+}
+
+class TypingSession {
+  status = $state<Status>('loading')
+  error = $state('')
+  words = $state<PassageWord[]>([])
+  typed = $state<string[]>([])
+  activeIndex = $state(0)
+  elapsedMs = $state(0)
+  snapshots = $state<Snapshot[]>([])
+  result = $state<Result | null>(null)
+  pbInfo = $state<PbInfo | null>(null)
+  generation = $state(0)
+  mode = $state<TestMode>('time')
+  amount = $state(30)
+
+  index = $state<BibleIndex | null>(null)
+
+  #startedAt = 0
+  #timer: ReturnType<typeof setInterval> | null = null
+  #attempts: Attempt[] = []
+  #attemptCursor = 0
+  #lastSecond = 0
+  #previousRawChars = 0
+  #lastStartKey = ''
+  #token = 0
+
+  get currentWord(): PassageWord | undefined {
+    return this.words[this.activeIndex]
+  }
+
+  get currentTyped(): string {
+    return this.typed[this.activeIndex] ?? ''
+  }
+
+  get reference(): string {
+    if (!this.index || !this.words.length) return ''
+    const start = this.words[0].ref
+    const end = this.words[Math.min(this.activeIndex, this.words.length - 1)].ref
+    return formatRange(start, end, this.index)
+  }
+
+  get remainingMs(): number {
+    if (this.mode === 'time') return Math.max(0, this.amount * 1000 - this.elapsedMs)
+    return this.elapsedMs
+  }
+
+  get live() {
+    const counts = countCharacters(
+      this.words,
+      this.typed,
+      this.activeIndex,
+      this.status === 'finished',
+    )
+    // Avoid absurd WPM spikes during the first few keystrokes.
+    const duration = this.status === 'running' ? Math.max(this.elapsedMs, 1000) : 0
+    return {
+      wpm: duration ? wpmFromChars(counts.correctChars, duration) : 0,
+      raw: duration ? wpmFromChars(counts.rawChars, duration) : 0,
+      accuracy: this.#attempts.length ? accuracyFromAttempts(this.#attempts) : 100,
+    }
+  }
+
+  async start(mode: TestMode, amount: number): Promise<void> {
+    const token = ++this.#token
+    this.#stopTimer()
+    this.mode = mode
+    this.amount = amount
+    this.status = 'loading'
+    this.error = ''
+    this.result = null
+    this.pbInfo = null
+    this.words = []
+    this.typed = []
+    this.activeIndex = 0
+    this.elapsedMs = 0
+    this.snapshots = []
+    this.#attempts = []
+    this.#attemptCursor = 0
+    this.#lastSecond = 0
+    this.#previousRawChars = 0
+    this.#startedAt = 0
+
+    try {
+      this.index ??= await loadIndex()
+      const passage = await buildPassage(
+        this.index,
+        mode === 'time'
+          ? { kind: 'time', seconds: amount, avoidStartKey: this.#lastStartKey }
+          : { kind: 'words', words: amount, avoidStartKey: this.#lastStartKey },
+      )
+      if (token !== this.#token) return
+
+      this.words = passage.words
+      this.typed = passage.words.map(() => '')
+      this.activeIndex = 0
+      this.#lastStartKey = refKey(passage.start)
+      this.status = 'ready'
+      this.generation++
+      prefetchRandomBook(this.index)
+    } catch (error) {
+      if (token !== this.#token) return
+      this.status = 'error'
+      this.error = error instanceof Error ? error.message : 'Der Bibeltext konnte nicht geladen werden.'
+    }
+  }
+
+  restart(): Promise<void> {
+    return this.start(this.mode, this.amount)
+  }
+
+  /** Repeats the current passage without loading new verses. */
+  retrySame(): void {
+    if (!this.words.length) return
+    this.#stopTimer()
+    this.typed = this.words.map(() => '')
+    this.activeIndex = 0
+    this.elapsedMs = 0
+    this.snapshots = []
+    this.result = null
+    this.pbInfo = null
+    this.#attempts = []
+    this.#attemptCursor = 0
+    this.#lastSecond = 0
+    this.#previousRawChars = 0
+    this.#startedAt = 0
+    this.status = 'ready'
+    this.generation++
+  }
+
+  insert(text: string): void {
+    if (this.status === 'finished' || this.status === 'loading' || this.status === 'error') {
+      return
+    }
+    if (this.mode === 'time' && this.status === 'running' && this.elapsedMs >= this.amount * 1000) {
+      this.#finish()
+      return
+    }
+
+    for (const char of Array.from(text)) {
+      if (char === ' ' || char === '\n' || char === '\r' || char === '\t') {
+        this.#typeSpace()
+      } else if (char.length === 1 && !char.match(/[\u0000-\u001f\u007f]/)) {
+        this.#typeChar(char)
+      }
+      if ((this.status as string) === 'finished') return
+    }
+  }
+
+  backspace(): void {
+    if (this.status !== 'running' && this.status !== 'ready') return
+    const value = this.typed[this.activeIndex] ?? ''
+
+    if (value.length > 0) {
+      this.typed[this.activeIndex] = value.slice(0, -1)
+      return
+    }
+    if (this.activeIndex > 0) {
+      this.activeIndex--
+      const previous = this.typed[this.activeIndex] ?? ''
+      this.typed[this.activeIndex] = previous.slice(0, -1)
+    }
+  }
+
+  #typeChar(char: string): void {
+    const word = this.words[this.activeIndex]
+    if (!word) return
+    if (this.status === 'ready') this.#begin()
+
+    const value = this.typed[this.activeIndex] ?? ''
+    if (value.length >= word.text.length + EXTRA_CHAR_LIMIT) return
+
+    const expected = word.text[value.length]
+    this.#attempts.push({
+      correct: expected === char,
+      at: Math.max(0, performance.now() - this.#startedAt),
+      space: false,
+    })
+    this.typed[this.activeIndex] = value + char
+
+    if (
+      this.activeIndex === this.words.length - 1 &&
+      this.typed[this.activeIndex] === word.text
+    ) {
+      this.#finish()
+    }
+  }
+
+  #typeSpace(): void {
+    const value = this.typed[this.activeIndex] ?? ''
+    if (!value) return
+    if (this.status === 'ready') this.#begin()
+
+    const word = this.words[this.activeIndex]
+    this.#attempts.push({
+      correct: value === word.text,
+      at: Math.max(0, performance.now() - this.#startedAt),
+      space: true,
+    })
+
+    if (this.activeIndex >= this.words.length - 1) {
+      this.#finish()
+      return
+    }
+    this.activeIndex++
+  }
+
+  #begin(): void {
+    this.status = 'running'
+    this.#startedAt = performance.now()
+    this.#timer = setInterval(() => this.#tick(), 100)
+  }
+
+  #tick(): void {
+    if (this.status !== 'running') return
+    this.elapsedMs = Math.max(0, performance.now() - this.#startedAt)
+
+    const wholeSeconds = Math.floor(this.elapsedMs / 1000)
+    while (this.#lastSecond < wholeSeconds && this.#lastSecond < 3600) {
+      this.#lastSecond++
+      this.#recordSnapshot(this.#lastSecond * 1000, false)
+    }
+
+    if (this.mode === 'time' && this.elapsedMs >= this.amount * 1000) {
+      this.#finish()
+    }
+  }
+
+  #recordSnapshot(atMs: number, final: boolean, finalCounts?: CharCounts): void {
+    const counts =
+      finalCounts ?? countCharacters(this.words, this.typed, this.activeIndex, false)
+    const wpm = wpmFromChars(counts.correctChars, atMs)
+    const raw = wpmFromChars(counts.rawChars, atMs)
+    const rawInstant = Math.max(0, ((counts.rawChars - this.#previousRawChars) / 5) * 60)
+    this.#previousRawChars = counts.rawChars
+
+    let errors = 0
+    while (
+      this.#attemptCursor < this.#attempts.length &&
+      this.#attempts[this.#attemptCursor].at <= atMs
+    ) {
+      if (!this.#attempts[this.#attemptCursor].correct) errors++
+      this.#attemptCursor++
+    }
+
+    this.snapshots.push({
+      second: atMs / 1000,
+      wpm,
+      raw,
+      errors,
+      rawInstant: final ? 0 : rawInstant,
+    })
+  }
+
+  #finish(): void {
+    if (this.status === 'finished') return
+    const now = performance.now()
+    this.elapsedMs = Math.max(0, now - this.#startedAt)
+    this.#stopTimer()
+    this.status = 'finished'
+
+    const durationMs =
+      this.mode === 'time' ? this.amount * 1000 : Math.max(1, this.elapsedMs)
+    const counts = countCharacters(this.words, this.typed, this.activeIndex, true)
+    const wpm = wpmFromChars(counts.correctChars, durationMs)
+    const raw = wpmFromChars(counts.rawChars, durationMs)
+    const accuracy = accuracyFromAttempts(this.#attempts)
+    const consistency = consistencyFromSnapshots(this.snapshots)
+
+    const endIndex = Math.min(this.activeIndex, this.words.length - 1)
+    const startRef = this.words[0].ref
+    const endRef = this.words[endIndex].ref
+    const durationSeconds = durationMs / 1000
+
+    if (
+      !this.snapshots.length ||
+      durationSeconds - this.snapshots[this.snapshots.length - 1].second > 0.05
+    ) {
+      this.snapshots.push({
+        second: durationSeconds,
+        wpm,
+        raw,
+        errors: 0,
+        rawInstant: 0,
+      })
+    }
+
+    const result: Result = {
+      wpm,
+      raw,
+      accuracy,
+      consistency,
+      durationMs,
+      counts,
+      snapshots: [...this.snapshots],
+      mode: this.mode,
+      amount: this.amount,
+      startRef,
+      endRef,
+      reference: this.index ? formatRange(startRef, endRef, this.index) : '',
+      finishedAt: new Date().toISOString(),
+    }
+
+    this.result = result
+    const submitted = pbs.submit(this.mode, this.amount, result)
+    this.pbInfo = {
+      ...submitted,
+      current: pbs.get(this.mode, this.amount)!,
+    }
+    this.elapsedMs = durationMs
+  }
+
+  #stopTimer(): void {
+    if (this.#timer !== null) {
+      clearInterval(this.#timer)
+      this.#timer = null
+    }
+  }
+}
+
+export const test = new TypingSession()

@@ -1,0 +1,74 @@
+<script lang="ts">
+  import { ToggleGroup, ToggleGroupItem } from '$lib/components/ui/toggle-group'
+  import { Separator } from '$lib/components/ui/separator'
+  import { test } from '$lib/engine/session.svelte'
+  import { round } from '$lib/engine/metrics'
+  import { pbs } from '$lib/stores/pbs.svelte'
+  import { settings, TIME_OPTIONS, WORD_OPTIONS, type TestMode } from '$lib/stores/settings.svelte'
+
+  const amount = $derived(
+    settings.value.mode === 'time' ? settings.value.time : settings.value.words,
+  )
+  const pb = $derived(pbs.get(settings.value.mode, amount))
+  const options = $derived(settings.value.mode === 'time' ? TIME_OPTIONS : WORD_OPTIONS)
+
+  function setMode(value: string) {
+    if (value !== 'time' && value !== 'words') return
+    const mode = value as TestMode
+    settings.set({ mode })
+    test.start(mode, mode === 'time' ? settings.value.time : settings.value.words)
+  }
+
+  function setAmount(value: string) {
+    const next = Number(value)
+    if (!Number.isFinite(next)) return
+    if (settings.value.mode === 'time') {
+      settings.set({ time: next })
+    } else {
+      settings.set({ words: next })
+    }
+    test.start(settings.value.mode, next)
+  }
+</script>
+
+<div class="test-config">
+  <div class="test-config-main">
+    <ToggleGroup
+      type="single"
+      value={settings.value.mode}
+      onValueChange={setMode}
+      size="sm"
+      class="config-group"
+      aria-label="Testart"
+    >
+      <ToggleGroupItem value="time">Zeit</ToggleGroupItem>
+      <ToggleGroupItem value="words">Wörter</ToggleGroupItem>
+    </ToggleGroup>
+
+    <Separator orientation="vertical" class="config-separator" />
+
+    <ToggleGroup
+      type="single"
+      value={String(amount)}
+      onValueChange={setAmount}
+      size="sm"
+      class="config-group"
+      aria-label="Länge des Tests"
+    >
+      {#each options as option (option)}
+        <ToggleGroupItem value={String(option)}>
+          {option}{settings.value.mode === 'time' ? 's' : ''}
+        </ToggleGroupItem>
+      {/each}
+    </ToggleGroup>
+  </div>
+
+  <div class="test-config-pb">
+    {#if pb}
+      <span class="pb-label">Bestleistung</span>
+      <span class="pb-value">{round(pb.wpm)} WPM</span>
+    {:else}
+      <span class="pb-label">Noch keine Bestleistung</span>
+    {/if}
+  </div>
+</div>
