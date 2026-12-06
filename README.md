@@ -12,6 +12,8 @@ und shadcn-svelte. Läuft vollständig statisch auf GitHub Pages.
 - **Abbruchbedingung**: Test endet automatisch, wenn die Genauigkeit unter
   80/85/90/95 % fällt (geprüft ab 10 Anschlägen); abgebrochene Tests werden
   nicht als Bestleistung gespeichert
+- **Textaufbereitung**: Satzzeichen entfernen, konsequente Kleinschreibung und
+  Umlaute ausschreiben (ä → ae, ö → oe, ü → ue, ß → ss) – mit Live-Vorschau
 - Abschnitte aus fortlaufenden Versen; bei aktivem Filter werden nicht passende
   Verse ausgelassen (die Referenz zeigt weiterhin die Spanne des Abschnitts)
 - Live-WPM, Genauigkeit, Countdown, animierter Cursor und Zeilenfokus

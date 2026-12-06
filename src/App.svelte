@@ -6,7 +6,11 @@
   import TestScreen from '$lib/components/TestScreen.svelte'
   import ThemePicker from '$lib/components/ThemePicker.svelte'
   import { test } from '$lib/engine/session.svelte'
-  import { filterFromSettings, settings } from '$lib/stores/settings.svelte'
+  import {
+    filterFromSettings,
+    preprocessingFromSettings,
+    settings,
+  } from '$lib/stores/settings.svelte'
   import { applyTheme } from '$lib/themes/themes'
 
   let themeOpen = $state(false)
@@ -21,12 +25,11 @@
   })
 
   onMount(() => {
-    void test.start(
-      settings.value.mode,
-      amount,
-      filterFromSettings(settings.value),
-      settings.value.failAccuracy,
-    )
+    void test.start(settings.value.mode, amount, {
+      filter: filterFromSettings(settings.value),
+      failAccuracy: settings.value.failAccuracy,
+      preprocess: preprocessingFromSettings(settings.value),
+    })
   })
 
   $effect(() => {

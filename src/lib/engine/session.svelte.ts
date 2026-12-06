@@ -6,6 +6,13 @@ import {
   isFilterActive,
   type VerseFilter,
 } from '$lib/bible/filters'
+import {
+  DEFAULT_PREPROCESSING,
+  isPreprocessingActive,
+  preprocessingDescription,
+  preprocessingSummary,
+  type TextPreprocessing,
+} from '$lib/bible/preprocess'
 import { formatRange, refKey } from '$lib/bible/refs'
 import type { BibleIndex, PassageWord } from '$lib/bible/types'
 import { pbs, type PersonalBest } from '$lib/stores/pbs.svelte'
@@ -31,6 +38,12 @@ interface PbInfo {
   current: PersonalBest
 }
 
+export interface SessionStartOptions {
+  filter?: VerseFilter
+  failAccuracy?: number
+  preprocess?: TextPreprocessing
+}
+
 class TypingSession {
   status = $state<Status>('loading')
   error = $state('')
@@ -47,6 +60,7 @@ class TypingSession {
   filter = $state<VerseFilter>({ ...DEFAULT_FILTER })
   /** Accuracy percentage at which the test is aborted; 0 disables it. */
   failAccuracy = $state(0)
+  preprocess = $state<TextPreprocessing>({ ...DEFAULT_PREPROCESSING })
 
   index = $state<BibleIndex | null>(null)
 
@@ -86,6 +100,18 @@ class TypingSession {
     return describeFilter(this.filter, this.index)
   }
 
+  get preprocessActive(): boolean {
+    return isPreprocessingActive(this.preprocess)
+  }
+
+  get preprocessSummary(): string {
+    return preprocessingSummary(this.preprocess)
+  }
+
+  get preprocessDescription(): string {
+    return preprocessingDescription(this.preprocess)
+  }
+
   get remainingMs(): number {
     if (this.mode === 'time') return Math.max(0, this.amount * 1000 - this.elapsedMs)
     return this.elapsedMs
@@ -110,15 +136,15 @@ class TypingSession {
   async start(
     mode: TestMode,
     amount: number,
-    filter: VerseFilter = this.filter,
-    failAccuracy: number = this.failAccuracy,
+    options: SessionStartOptions = {},
   ): Promise<void> {
     const token = ++this.#token
     this.#stopTimer()
     this.mode = mode
     this.amount = amount
-    this.filter = { ...filter }
-    this.failAccuracy = failAccuracy
+    this.filter = { ...(options.filter ?? this.filter) }
+    this.failAccuracy = options.failAccuracy ?? this.failAccuracy
+    this.preprocess = { ...(options.preprocess ?? this.preprocess) }
     this.status = 'loading'
     this.error = ''
     this.result = null
@@ -144,12 +170,14 @@ class TypingSession {
               seconds: amount,
               avoidStartKey: this.#lastStartKey,
               filter: this.filter,
+              preprocess: this.preprocess,
             }
           : {
               kind: 'words',
               words: amount,
               avoidStartKey: this.#lastStartKey,
               filter: this.filter,
+              preprocess: this.preprocess,
             },
       )
       if (token !== this.#token) return

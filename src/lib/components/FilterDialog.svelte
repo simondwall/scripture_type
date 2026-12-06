@@ -7,7 +7,7 @@
     type VerseScope,
   } from '$lib/bible/filters'
   import { test } from '$lib/engine/session.svelte'
-  import { settings } from '$lib/stores/settings.svelte'
+  import { preprocessingFromSettings, settings } from '$lib/stores/settings.svelte'
   import {
     Dialog,
     DialogContent,
@@ -68,12 +68,11 @@
     settings.set({ scope: draftScope, verseLength: draftLength })
     const mode = settings.value.mode
     const amount = mode === 'time' ? settings.value.time : settings.value.words
-    void test.start(
-      mode,
-      amount,
-      { scope: draftScope, length: draftLength },
-      settings.value.failAccuracy,
-    )
+    void test.start(mode, amount, {
+      filter: { scope: draftScope, length: draftLength },
+      failAccuracy: settings.value.failAccuracy,
+      preprocess: preprocessingFromSettings(settings.value),
+    })
     open = false
   }
 </script>

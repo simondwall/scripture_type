@@ -5,6 +5,7 @@ import {
   type VerseLength,
   type VerseScope,
 } from '$lib/bible/filters'
+import type { TextPreprocessing } from '$lib/bible/preprocess'
 import { defaultThemeId, themes } from '$lib/themes/themes'
 
 export type TestMode = 'time' | 'words'
@@ -18,6 +19,9 @@ export interface Settings {
   verseLength: VerseLength
   /** Abort when accuracy falls below this percentage. 0 = disabled. */
   failAccuracy: number
+  stripPunctuation: boolean
+  lowercaseText: boolean
+  simplifyUmlauts: boolean
 }
 
 const STORAGE_KEY = 'scripturetype:settings:v1'
@@ -33,6 +37,9 @@ const defaults: Settings = {
   scope: 'all',
   verseLength: 'all',
   failAccuracy: 0,
+  stripPunctuation: false,
+  lowercaseText: false,
+  simplifyUmlauts: false,
 }
 
 function load(): Settings {
@@ -69,6 +76,15 @@ function load(): Settings {
     ) {
       settings.failAccuracy = parsed.failAccuracy
     }
+    if (typeof parsed.stripPunctuation === 'boolean') {
+      settings.stripPunctuation = parsed.stripPunctuation
+    }
+    if (typeof parsed.lowercaseText === 'boolean') {
+      settings.lowercaseText = parsed.lowercaseText
+    }
+    if (typeof parsed.simplifyUmlauts === 'boolean') {
+      settings.simplifyUmlauts = parsed.simplifyUmlauts
+    }
   } catch {
     // Fall back to defaults for malformed or unavailable storage.
   }
@@ -78,6 +94,14 @@ function load(): Settings {
 
 export function filterFromSettings(settings: Settings): VerseFilter {
   return { scope: settings.scope, length: settings.verseLength }
+}
+
+export function preprocessingFromSettings(settings: Settings): TextPreprocessing {
+  return {
+    stripPunctuation: settings.stripPunctuation,
+    lowercase: settings.lowercaseText,
+    simplifyUmlauts: settings.simplifyUmlauts,
+  }
 }
 
 class SettingsStore {

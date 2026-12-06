@@ -1133,6 +1133,77 @@ kbd {
 	gap: 1.1rem;
 }
 
+/* The generated shadcn switch variants do not win against our unlayered
+   theme styles, so give the control explicit themed states. */
+[data-slot='switch'] {
+	background: color-mix(in srgb, var(--typing-sub-alt) 82%, transparent);
+}
+
+[data-slot='switch'][data-state='checked'] {
+	background: var(--typing-main) !important;
+}
+
+[data-slot='switch'] [data-slot='switch-thumb'] {
+	background: var(--typing-text);
+}
+
+[data-slot='switch'][data-state='checked'] [data-slot='switch-thumb'] {
+	background: var(--typing-bg);
+	transform: translateX(calc(100% - 2px)) !important;
+}
+
+.preprocess-options {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+}
+
+.preprocess-option {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.65rem 0.75rem;
+	border: 1px solid color-mix(in srgb, var(--typing-sub) 24%, var(--typing-sub-alt));
+	border-radius: 0.55rem;
+	background: color-mix(in srgb, var(--typing-bg) 35%, var(--typing-sub-alt));
+}
+
+.preprocess-copy {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+	min-width: 0;
+}
+
+.preprocess-title {
+	color: var(--typing-text);
+	font-size: 0.82rem;
+	font-weight: 500;
+}
+
+.preprocess-desc {
+	color: var(--typing-sub);
+	font-size: 0.7rem;
+	line-height: 1.45;
+}
+
+.preprocess-preview {
+	padding: 0.7rem 0.8rem;
+	border: 1px solid color-mix(in srgb, var(--typing-main) 18%, var(--typing-sub-alt));
+	border-radius: 0.5rem;
+	background: color-mix(in srgb, var(--typing-main) 5%, var(--typing-bg));
+}
+
+.preprocess-preview p {
+	margin: 0.38rem 0 0;
+	color: var(--typing-text);
+	font-family: var(--font-mono);
+	font-size: 0.78rem;
+	line-height: 1.55;
+	overflow-wrap: anywhere;
+}
+
 .filter-field {
 	display: flex;
 	flex-direction: column;

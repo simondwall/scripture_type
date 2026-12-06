@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SlidersHorizontal, TriangleAlert } from '@lucide/svelte'
+  import { CaseSensitive, SlidersHorizontal, TriangleAlert } from '@lucide/svelte'
   import { ToggleGroup, ToggleGroupItem } from '$lib/components/ui/toggle-group'
   import { Separator } from '$lib/components/ui/separator'
   import { test } from '$lib/engine/session.svelte'
@@ -7,8 +7,10 @@
   import { pbs } from '$lib/stores/pbs.svelte'
   import FailDialog from './FailDialog.svelte'
   import FilterDialog from './FilterDialog.svelte'
+  import TextOptionsDialog from './TextOptionsDialog.svelte'
   import {
     filterFromSettings,
+    preprocessingFromSettings,
     settings,
     TIME_OPTIONS,
     WORD_OPTIONS,
@@ -17,6 +19,7 @@
 
   let filterOpen = $state(false)
   let failOpen = $state(false)
+  let textOpen = $state(false)
 
   const amount = $derived(
     settings.value.mode === 'time' ? settings.value.time : settings.value.words,
@@ -28,12 +31,11 @@
     if (value !== 'time' && value !== 'words') return
     const mode = value as TestMode
     settings.set({ mode })
-    test.start(
-      mode,
-      mode === 'time' ? settings.value.time : settings.value.words,
-      filterFromSettings(settings.value),
-      settings.value.failAccuracy,
-    )
+    test.start(mode, mode === 'time' ? settings.value.time : settings.value.words, {
+      filter: filterFromSettings(settings.value),
+      failAccuracy: settings.value.failAccuracy,
+      preprocess: preprocessingFromSettings(settings.value),
+    })
   }
 
   function setAmount(value: string) {
@@ -44,12 +46,11 @@
     } else {
       settings.set({ words: next })
     }
-    test.start(
-      settings.value.mode,
-      next,
-      filterFromSettings(settings.value),
-      settings.value.failAccuracy,
-    )
+    test.start(settings.value.mode, next, {
+      filter: filterFromSettings(settings.value),
+      failAccuracy: settings.value.failAccuracy,
+      preprocess: preprocessingFromSettings(settings.value),
+    })
   }
 </script>
 
@@ -102,6 +103,22 @@
 
     <button
       type="button"
+      class="filter-trigger text-options"
+      class:active={test.preprocessActive}
+      onclick={() => (textOpen = true)}
+      title={test.preprocessActive ? test.preprocessDescription : 'Textaufbereitung'}
+      aria-label={test.preprocessActive
+        ? `Textaufbereitung: ${test.preprocessDescription}`
+        : 'Textaufbereitung'}
+    >
+      <CaseSensitive size={14} strokeWidth={1.9} />
+      <span class="filter-trigger-text">
+        {test.preprocessActive ? test.preprocessSummary : 'Text'}
+      </span>
+    </button>
+
+    <button
+      type="button"
       class="filter-trigger fail"
       class:active={settings.value.failAccuracy > 0}
       onclick={() => (failOpen = true)}
@@ -130,4 +147,5 @@
 </div>
 
 <FilterDialog bind:open={filterOpen} />
+<TextOptionsDialog bind:open={textOpen} />
 <FailDialog bind:open={failOpen} />

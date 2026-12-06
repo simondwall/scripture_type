@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { buildPassage } from './api'
 import type { BibleIndex, BookData, VerseRef } from './types'
 
-const shortText = 'eins zwei drei vier fünf'
-const mediumText = Array.from({ length: 20 }, (_, i) => `wort${i}`).join(' ')
+const shortText = 'Eins, zwei: drei vier fünf!'
+const mediumText = `Über ${Array.from({ length: 19 }, (_, i) => `wort${i}`).join(' ')}`
 const longText = Array.from({ length: 35 }, (_, i) => `lang${i}`).join(' ')
 
 const chapters = [[shortText, mediumText], [longText], [shortText]]
@@ -146,6 +146,40 @@ describe('buildPassage', () => {
       load,
     )
     expect(passage.words.every((word) => verseWords(word.ref) === 35)).toBe(true)
+  })
+
+  it('applies text preprocessing before counting words', async () => {
+    const passage = await buildPassage(
+      index,
+      {
+        kind: 'words',
+        words: 5,
+        filter: { scope: 'all', length: 'short' },
+        preprocess: { stripPunctuation: true, lowercase: true, simplifyUmlauts: false },
+      },
+      load,
+    )
+    expect(passage.words.map((word) => word.text)).toEqual([
+      'eins',
+      'zwei',
+      'drei',
+      'vier',
+      'fünf',
+    ])
+  })
+
+  it('can replace umlauts in the passage', async () => {
+    const passage = await buildPassage(
+      index,
+      {
+        kind: 'words',
+        words: 3,
+        filter: { scope: 'all', length: 'medium' },
+        preprocess: { stripPunctuation: false, lowercase: false, simplifyUmlauts: true },
+      },
+      load,
+    )
+    expect(passage.words[0].text).toBe('Ueber')
   })
 
   it('fills a time test by wrapping a small filtered pool', async () => {

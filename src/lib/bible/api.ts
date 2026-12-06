@@ -5,6 +5,12 @@ import {
   verseMatchesLength,
   type VerseFilter,
 } from './filters'
+import {
+  DEFAULT_PREPROCESSING,
+  isPreprocessingActive,
+  preprocessTokens,
+  type TextPreprocessing,
+} from './preprocess'
 import type {
   BibleIndex,
   BookData,
@@ -162,10 +168,15 @@ async function pickStart(
  */
 export async function buildPassage(
   index: BibleIndex,
-  options: PassageOptions & { avoidStartKey?: string; filter?: VerseFilter },
+  options: PassageOptions & {
+    avoidStartKey?: string
+    filter?: VerseFilter
+    preprocess?: TextPreprocessing
+  },
   loadBookFn: (id: number) => Promise<BookData> = loadBook,
 ): Promise<Passage> {
   const filter = options.filter ?? DEFAULT_FILTER
+  const preprocess = options.preprocess ?? DEFAULT_PREPROCESSING
   const scopeIds = scopeBookIds(index, filter.scope)
   if (!scopeIds.length) {
     throw new Error('Für diese Filterkombination gibt es keinen Bibeltext.')
@@ -192,8 +203,11 @@ export async function buildPassage(
   while (words.length < targetWords && visits++ < MAX_VERSE_VISITS) {
     const verseText = book.chapters[ref.chapter - 1]?.[ref.verse - 1]
     if (verseText) {
-      const tokens = wordsOf(verseText)
-      if (verseMatchesLength(tokens.length, filter.length)) {
+      const originalTokens = wordsOf(verseText)
+      if (verseMatchesLength(originalTokens.length, filter.length)) {
+        const tokens = isPreprocessingActive(preprocess)
+          ? preprocessTokens(verseText, preprocess)
+          : originalTokens
         for (const token of tokens) {
           words.push({ text: token, ref: { ...ref } })
         }
