@@ -6,7 +6,7 @@
   import TestScreen from '$lib/components/TestScreen.svelte'
   import ThemePicker from '$lib/components/ThemePicker.svelte'
   import { test } from '$lib/engine/session.svelte'
-  import { settings } from '$lib/stores/settings.svelte'
+  import { filterFromSettings, settings } from '$lib/stores/settings.svelte'
   import { applyTheme } from '$lib/themes/themes'
 
   let themeOpen = $state(false)
@@ -21,7 +21,7 @@
   })
 
   onMount(() => {
-    void test.start(settings.value.mode, amount)
+    void test.start(settings.value.mode, amount, filterFromSettings(settings.value))
   })
 
   $effect(() => {

@@ -1,4 +1,11 @@
 import { buildPassage, loadIndex, prefetchRandomBook } from '$lib/bible/api'
+import {
+  DEFAULT_FILTER,
+  compactFilterLabel,
+  filterDescription as describeFilter,
+  isFilterActive,
+  type VerseFilter,
+} from '$lib/bible/filters'
 import { formatRange, refKey } from '$lib/bible/refs'
 import type { BibleIndex, PassageWord } from '$lib/bible/types'
 import { pbs, type PersonalBest } from '$lib/stores/pbs.svelte'
@@ -36,6 +43,7 @@ class TypingSession {
   generation = $state(0)
   mode = $state<TestMode>('time')
   amount = $state(30)
+  filter = $state<VerseFilter>({ ...DEFAULT_FILTER })
 
   index = $state<BibleIndex | null>(null)
 
@@ -63,6 +71,18 @@ class TypingSession {
     return formatRange(start, end, this.index)
   }
 
+  get filterActive(): boolean {
+    return isFilterActive(this.filter)
+  }
+
+  get filterSummary(): string {
+    return compactFilterLabel(this.filter, this.index)
+  }
+
+  get filterDescription(): string {
+    return describeFilter(this.filter, this.index)
+  }
+
   get remainingMs(): number {
     if (this.mode === 'time') return Math.max(0, this.amount * 1000 - this.elapsedMs)
     return this.elapsedMs
@@ -84,11 +104,16 @@ class TypingSession {
     }
   }
 
-  async start(mode: TestMode, amount: number): Promise<void> {
+  async start(
+    mode: TestMode,
+    amount: number,
+    filter: VerseFilter = this.filter,
+  ): Promise<void> {
     const token = ++this.#token
     this.#stopTimer()
     this.mode = mode
     this.amount = amount
+    this.filter = { ...filter }
     this.status = 'loading'
     this.error = ''
     this.result = null
@@ -109,8 +134,18 @@ class TypingSession {
       const passage = await buildPassage(
         this.index,
         mode === 'time'
-          ? { kind: 'time', seconds: amount, avoidStartKey: this.#lastStartKey }
-          : { kind: 'words', words: amount, avoidStartKey: this.#lastStartKey },
+          ? {
+              kind: 'time',
+              seconds: amount,
+              avoidStartKey: this.#lastStartKey,
+              filter: this.filter,
+            }
+          : {
+              kind: 'words',
+              words: amount,
+              avoidStartKey: this.#lastStartKey,
+              filter: this.filter,
+            },
       )
       if (token !== this.#token) return
 
@@ -120,7 +155,7 @@ class TypingSession {
       this.#lastStartKey = refKey(passage.start)
       this.status = 'ready'
       this.generation++
-      prefetchRandomBook(this.index)
+      prefetchRandomBook(this.index, this.filter)
     } catch (error) {
       if (token !== this.#token) return
       this.status = 'error'

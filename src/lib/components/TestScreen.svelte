@@ -36,7 +36,12 @@
     {:else}
       <span class="verse-ref">{test.reference}</span>
     {/if}
-    <span class="verse-translation">ELB 1905</span>
+    <div class="verse-meta">
+      {#if test.filterActive}
+        <span class="verse-filter" title={test.filterDescription}>{test.filterSummary}</span>
+      {/if}
+      <span class="verse-translation">ELB 1905</span>
+    </div>
   </div>
 
   <TypingArea />

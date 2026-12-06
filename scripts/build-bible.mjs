@@ -20,6 +20,15 @@ const CACHE_DIR = path.join(ROOT, '.cache', 'bible', SOURCE_COMMIT)
 
 const books = JSON.parse(await readFile(path.join(ROOT, 'scripts', 'books.json'), 'utf8'))
 
+// Keep these in sync with src/lib/bible/filters.ts.
+const LENGTH_BOUNDS = { short: 17, medium: 29 }
+const lengthBucket = (wordCount) =>
+  wordCount <= LENGTH_BOUNDS.short
+    ? 'short'
+    : wordCount <= LENGTH_BOUNDS.medium
+      ? 'medium'
+      : 'long'
+
 const cleanText = (text) =>
   text
     .normalize('NFC')
@@ -78,6 +87,11 @@ async function main() {
 
     const chapters = []
     const chapterMeta = []
+    const lengths = {
+      short: { verses: 0, words: 0 },
+      medium: { verses: 0, words: 0 },
+      long: { verses: 0, words: 0 },
+    }
     let bookWords = 0
     let bookVerses = 0
 
@@ -93,6 +107,10 @@ async function main() {
         }
         const text = cleanText(verse.text)
         if (!text) throw new Error(`Empty verse ${book.name} ${chapter.chapter}:${verse.number}`)
+        const words = wordCount(text)
+        const bucket = lengthBucket(words)
+        lengths[bucket].verses++
+        lengths[bucket].words += words
         return text
       })
       const words = verses.reduce((sum, text) => sum + wordCount(text), 0)
@@ -117,6 +135,7 @@ async function main() {
       chapters: chapterMeta,
       verses: bookVerses,
       words: bookWords,
+      lengths,
     })
     totalVerses += bookVerses
     totalWords += bookWords

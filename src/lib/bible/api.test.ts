@@ -1,22 +1,38 @@
 import { describe, expect, it } from 'vitest'
 import { buildPassage } from './api'
-import type { BibleIndex, BookData, PassageWord, VerseRef } from './types'
+import type { BibleIndex, BookData, VerseRef } from './types'
 
-const chapters = [
-  ['Und Gott sprach es werde Licht und es ward Licht.'],
-  ['Und Gott nannte das Licht Tag und die Finsternis Nacht.'],
-  ['Und es ward Abend und es ward Morgen der erste Tag.'],
+const shortText = 'eins zwei drei vier fünf'
+const mediumText = Array.from({ length: 20 }, (_, i) => `wort${i}`).join(' ')
+const longText = Array.from({ length: 35 }, (_, i) => `lang${i}`).join(' ')
+
+const chapters = [[shortText, mediumText], [longText], [shortText]]
+const chapterMeta = [
+  { chapter: 1, verses: 2, words: 25 },
+  { chapter: 2, verses: 1, words: 35 },
+  { chapter: 3, verses: 1, words: 5 },
 ]
+const lengths = {
+  short: { verses: 2, words: 10 },
+  medium: { verses: 1, words: 20 },
+  long: { verses: 1, words: 35 },
+}
 
-const bookMeta = (id: number, osis: string, name: string) => ({
+const bookMeta = (
+  id: number,
+  osis: string,
+  name: string,
+  testament: 'OT' | 'NT',
+) => ({
   id,
   osis,
   name,
   short: osis,
-  testament: 'OT' as const,
-  chapters: chapters.map((verses) => ({ chapter: 1, verses: verses.length, words: 20 })),
-  verses: chapters.length,
-  words: 1000,
+  testament,
+  chapters: chapterMeta,
+  verses: 4,
+  words: 65,
+  lengths,
 })
 
 const index: BibleIndex = {
@@ -28,11 +44,8 @@ const index: BibleIndex = {
   licenseNote: '',
   source: { dataset: '', commit: '', primary: '' },
   generatedAt: '',
-  totals: { books: 2, verses: 6, words: 2000 },
-  books: [
-    { ...bookMeta(1, 'Gen', '1. Mose'), chapters: chapters.map((v, i) => ({ chapter: i + 1, verses: 1, words: 20 })) },
-    { ...bookMeta(2, 'Exod', '2. Mose'), chapters: chapters.map((v, i) => ({ chapter: i + 1, verses: 1, words: 20 })) },
-  ],
+  totals: { books: 2, verses: 8, words: 130 },
+  books: [bookMeta(1, 'Gen', '1. Mose', 'OT'), bookMeta(2, 'Matt', 'Matthäus', 'NT')],
 }
 
 const data: Record<number, BookData> = {
@@ -42,22 +55,29 @@ const data: Record<number, BookData> = {
 
 const load = async (id: number): Promise<BookData> => data[id]
 
-const makeConsecutive = (start: VerseRef): VerseRef[] => {
+const verseWords = (ref: VerseRef): number =>
+  data[ref.bookId].chapters[ref.chapter - 1][ref.verse - 1].split(' ').length
+
+const allRefs = (): VerseRef[] => {
   const refs: VerseRef[] = []
-  let book = start.bookId
-  let chapter = start.chapter
-  let verse = start.verse
-  for (let i = 0; i < 50; i++) {
-    refs.push({ bookId: book, chapter, verse })
-    verse++
-    if (verse > 3) {
-      verse = 1
-      chapter++
+  for (const book of index.books) {
+    for (const chapter of book.chapters) {
+      for (let verse = 1; verse <= chapter.verses; verse++) {
+        refs.push({ bookId: book.id, chapter: chapter.chapter, verse })
+      }
     }
-    if (chapter > 3) {
-      chapter = 1
-      book = book === 1 ? 2 : 1
-    }
+  }
+  return refs
+}
+
+const uniqueRefs = (words: { ref: VerseRef }[]): VerseRef[] => {
+  const seen = new Set<string>()
+  const refs: VerseRef[] = []
+  for (const word of words) {
+    const key = `${word.ref.bookId}:${word.ref.chapter}:${word.ref.verse}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    refs.push(word.ref)
   }
   return refs
 }
@@ -66,19 +86,78 @@ describe('buildPassage', () => {
   it('returns exactly the requested number of words', async () => {
     const passage = await buildPassage(index, { kind: 'words', words: 12 }, load)
     expect(passage.words).toHaveLength(12)
-    expect(passage.start).toBeDefined()
-    expect(passage.end).toBeDefined()
   })
 
-  it('uses consecutive verses', async () => {
+  it('uses consecutive verses without a filter', async () => {
     const passage = await buildPassage(index, { kind: 'words', words: 8 }, load)
-    const refs = [...new Set(passage.words.map((word: PassageWord) => JSON.stringify(word.ref)))]
-    const start = passage.start
-    const expected = makeConsecutive(start).map((ref) => JSON.stringify(ref))
-    expect(expected).toEqual(expect.arrayContaining(refs))
+    const flat = allRefs()
+    const start = flat.findIndex(
+      (ref) =>
+        ref.bookId === passage.start.bookId &&
+        ref.chapter === passage.start.chapter &&
+        ref.verse === passage.start.verse,
+    )
+    expect(start).toBeGreaterThanOrEqual(0)
+    const refs = uniqueRefs(passage.words)
+    expect(refs).toEqual(flat.slice(start, start + refs.length))
   })
 
-  it('produces enough text for a time test', async () => {
+  it('restricts the scope to the New Testament', async () => {
+    const passage = await buildPassage(
+      index,
+      { kind: 'words', words: 10, filter: { scope: 'nt', length: 'all' } },
+      load,
+    )
+    expect(passage.words.every((word) => word.ref.bookId === 2)).toBe(true)
+  })
+
+  it('restricts the scope to a single book', async () => {
+    const passage = await buildPassage(
+      index,
+      { kind: 'words', words: 10, filter: { scope: 'book:1', length: 'all' } },
+      load,
+    )
+    expect(passage.words.every((word) => word.ref.bookId === 1)).toBe(true)
+  })
+
+  it('only includes short verses when filtering by length', async () => {
+    const passage = await buildPassage(
+      index,
+      { kind: 'words', words: 12, filter: { scope: 'all', length: 'short' } },
+      load,
+    )
+    expect(passage.words).toHaveLength(12)
+    expect(passage.words.every((word) => verseWords(word.ref) === 5)).toBe(true)
+  })
+
+  it('only includes medium verses when filtering by length', async () => {
+    const passage = await buildPassage(
+      index,
+      { kind: 'words', words: 10, filter: { scope: 'all', length: 'medium' } },
+      load,
+    )
+    expect(passage.words.every((word) => verseWords(word.ref) === 20)).toBe(true)
+  })
+
+  it('only includes long verses when filtering by length', async () => {
+    const passage = await buildPassage(
+      index,
+      { kind: 'words', words: 20, filter: { scope: 'all', length: 'long' } },
+      load,
+    )
+    expect(passage.words.every((word) => verseWords(word.ref) === 35)).toBe(true)
+  })
+
+  it('fills a time test by wrapping a small filtered pool', async () => {
+    const passage = await buildPassage(
+      index,
+      { kind: 'time', seconds: 15, filter: { scope: 'all', length: 'long' } },
+      load,
+    )
+    expect(passage.words.length).toBeGreaterThanOrEqual(400)
+  })
+
+  it('produces enough text for a normal time test', async () => {
     const passage = await buildPassage(index, { kind: 'time', seconds: 15 }, load)
     expect(passage.words.length).toBeGreaterThanOrEqual(400)
   })

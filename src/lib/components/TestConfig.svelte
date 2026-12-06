@@ -1,10 +1,20 @@
 <script lang="ts">
+  import { SlidersHorizontal } from '@lucide/svelte'
   import { ToggleGroup, ToggleGroupItem } from '$lib/components/ui/toggle-group'
   import { Separator } from '$lib/components/ui/separator'
   import { test } from '$lib/engine/session.svelte'
   import { round } from '$lib/engine/metrics'
   import { pbs } from '$lib/stores/pbs.svelte'
-  import { settings, TIME_OPTIONS, WORD_OPTIONS, type TestMode } from '$lib/stores/settings.svelte'
+  import FilterDialog from './FilterDialog.svelte'
+  import {
+    filterFromSettings,
+    settings,
+    TIME_OPTIONS,
+    WORD_OPTIONS,
+    type TestMode,
+  } from '$lib/stores/settings.svelte'
+
+  let filterOpen = $state(false)
 
   const amount = $derived(
     settings.value.mode === 'time' ? settings.value.time : settings.value.words,
@@ -16,7 +26,11 @@
     if (value !== 'time' && value !== 'words') return
     const mode = value as TestMode
     settings.set({ mode })
-    test.start(mode, mode === 'time' ? settings.value.time : settings.value.words)
+    test.start(
+      mode,
+      mode === 'time' ? settings.value.time : settings.value.words,
+      filterFromSettings(settings.value),
+    )
   }
 
   function setAmount(value: string) {
@@ -27,7 +41,7 @@
     } else {
       settings.set({ words: next })
     }
-    test.start(settings.value.mode, next)
+    test.start(settings.value.mode, next, filterFromSettings(settings.value))
   }
 </script>
 
@@ -61,6 +75,22 @@
         </ToggleGroupItem>
       {/each}
     </ToggleGroup>
+
+    <Separator orientation="vertical" class="config-separator" />
+
+    <button
+      type="button"
+      class="filter-trigger"
+      class:active={test.filterActive}
+      onclick={() => (filterOpen = true)}
+      title={test.filterActive ? test.filterDescription : 'Verse filtern'}
+      aria-label={test.filterActive ? `Filter: ${test.filterDescription}` : 'Verse filtern'}
+    >
+      <SlidersHorizontal size={14} strokeWidth={1.9} />
+      <span class="filter-trigger-text">
+        {test.filterActive ? test.filterSummary : 'Filter'}
+      </span>
+    </button>
   </div>
 
   <div class="test-config-pb">
@@ -72,3 +102,5 @@
     {/if}
   </div>
 </div>
+
+<FilterDialog bind:open={filterOpen} />

@@ -1,3 +1,10 @@
+import {
+  DEFAULT_FILTER,
+  booksInScope,
+  scopeBookIds,
+  verseMatchesLength,
+  type VerseFilter,
+} from './filters'
 import type {
   BibleIndex,
   BookData,
@@ -9,6 +16,7 @@ import type {
 
 const DATA_DIR = `${import.meta.env.BASE_URL}bible/elb1905/`
 const FULL_BIBLE_TARGET = 900
+const MAX_VERSE_VISITS = 30_000
 
 let indexPromise: Promise<BibleIndex> | null = null
 const bookCache = new Map<number, Promise<BookData>>()
@@ -64,81 +72,112 @@ function weightedPick<T>(items: T[], weight: (item: T) => number): T {
   return items[items.length - 1]
 }
 
-function advanceRef(index: BibleIndex, ref: VerseRef): VerseRef {
-  const book = index.books[ref.bookId - 1]
-  const chapter = book.chapters[ref.chapter - 1]
-
-  if (ref.verse < chapter.verses) {
-    return { bookId: ref.bookId, chapter: ref.chapter, verse: ref.verse + 1 }
-  }
-  if (ref.chapter < book.chapters.length) {
-    return { bookId: ref.bookId, chapter: ref.chapter + 1, verse: 1 }
-  }
-  if (ref.bookId < index.books.length) {
-    return { bookId: ref.bookId + 1, chapter: 1, verse: 1 }
-  }
-  return { bookId: 1, chapter: 1, verse: 1 }
-}
-
 function wordsOf(text: string): string[] {
   return text.split(' ').filter(Boolean)
 }
 
+function nextRefInScope(
+  index: BibleIndex,
+  ref: VerseRef,
+  scopeIds: number[],
+): VerseRef {
+  const book = index.books[ref.bookId - 1]
+  const chapter = book?.chapters[ref.chapter - 1]
+
+  if (book && chapter && ref.verse < chapter.verses) {
+    return { bookId: ref.bookId, chapter: ref.chapter, verse: ref.verse + 1 }
+  }
+  if (book && ref.chapter < book.chapters.length) {
+    return { bookId: ref.bookId, chapter: ref.chapter + 1, verse: 1 }
+  }
+
+  const position = scopeIds.indexOf(ref.bookId)
+  const nextBook = scopeIds[(position + 1) % scopeIds.length] ?? scopeIds[0]
+  return { bookId: nextBook, chapter: 1, verse: 1 }
+}
+
 async function pickStart(
   index: BibleIndex,
+  filter: VerseFilter,
   loadBookFn: (id: number) => Promise<BookData>,
   avoidPrefix?: string,
 ): Promise<{ ref: VerseRef; book: BookData }> {
-  let fallback: { ref: VerseRef; book: BookData } | null = null
+  const books = booksInScope(index, filter.scope).filter(
+    (book) =>
+      filter.length === 'all' || (book.lengths?.[filter.length]?.verses ?? 0) > 0,
+  )
 
-  for (let attempt = 0; attempt < 8; attempt++) {
-    const meta = weightedPick(index.books, (book) => book.words)
-    const book = await loadBookFn(meta.id)
-    const chapterChoice = weightedPick(
-      meta.chapters.map((chapter, i) => ({ chapter, i })),
-      (entry) => entry.chapter.words,
-    )
-    const verses = book.chapters[chapterChoice.i]
-    if (!verses?.length) continue
-
-    const candidate = Math.floor(Math.random() * verses.length)
-    // Prefer a verse long enough to make a satisfying start, but fall back to
-    // whatever is available in very short chapters.
-    let verseIndex = candidate
-    for (let offset = 0; offset < verses.length; offset++) {
-      const i = (candidate + offset) % verses.length
-      if (verses[i].length >= 24) {
-        verseIndex = i
-        break
-      }
-    }
-    const ref: VerseRef = {
-      bookId: meta.id,
-      chapter: chapterChoice.chapter.chapter,
-      verse: verseIndex + 1,
-    }
-    const result = { ref, book }
-    fallback ??= result
-
-    const prefix = `${ref.bookId}:${ref.chapter}`
-    if (!avoidPrefix || prefix !== avoidPrefix) return result
+  if (!books.length) {
+    throw new Error('Für diese Filterkombination gibt es keinen Bibeltext.')
   }
 
-  if (!fallback) throw new Error('Kein passender Bibeltext gefunden.')
-  return fallback
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const meta = weightedPick(books, (book) =>
+      filter.length === 'all'
+        ? book.words
+        : (book.lengths?.[filter.length]?.words ?? book.words),
+    )
+    const book = await loadBookFn(meta.id)
+    const candidates: { ref: VerseRef; words: number }[] = []
+
+    for (let chapterIndex = 0; chapterIndex < book.chapters.length; chapterIndex++) {
+      const chapterMeta = meta.chapters[chapterIndex]
+      const verses = book.chapters[chapterIndex]
+      if (!chapterMeta || !verses) continue
+
+      for (let verseIndex = 0; verseIndex < verses.length; verseIndex++) {
+        const tokens = wordsOf(verses[verseIndex])
+        if (!verseMatchesLength(tokens.length, filter.length)) continue
+        candidates.push({
+          ref: {
+            bookId: meta.id,
+            chapter: chapterMeta.chapter,
+            verse: verseIndex + 1,
+          },
+          words: tokens.length,
+        })
+      }
+    }
+
+    if (!candidates.length) continue
+
+    const fresh =
+      avoidPrefix === undefined
+        ? candidates
+        : candidates.filter((candidate) => {
+            return `${candidate.ref.bookId}:${candidate.ref.chapter}` !== avoidPrefix
+          })
+    const pool = fresh.length ? fresh : candidates
+    const chosen = weightedPick(pool, (candidate) => candidate.words)
+    return { ref: chosen.ref, book }
+  }
+
+  throw new Error('Für diese Filterkombination gibt es keinen Bibeltext.')
 }
 
 /**
- * Builds a coherent passage from consecutive verses, starting at a random
- * place in the Bible. Loaded books are cached by the caller (see loadBook).
+ * Builds a coherent passage from consecutive verses, skipping verses that do
+ * not match the active filter. If the filtered pool is smaller than the test,
+ * the passage wraps within the selected scope.
  */
 export async function buildPassage(
   index: BibleIndex,
-  options: PassageOptions & { avoidStartKey?: string },
+  options: PassageOptions & { avoidStartKey?: string; filter?: VerseFilter },
   loadBookFn: (id: number) => Promise<BookData> = loadBook,
 ): Promise<Passage> {
+  const filter = options.filter ?? DEFAULT_FILTER
+  const scopeIds = scopeBookIds(index, filter.scope)
+  if (!scopeIds.length) {
+    throw new Error('Für diese Filterkombination gibt es keinen Bibeltext.')
+  }
+
   const avoidPrefix = options.avoidStartKey?.split(':').slice(0, 2).join(':')
-  const { ref: start, book: firstBook } = await pickStart(index, loadBookFn, avoidPrefix)
+  const { ref: start, book: firstBook } = await pickStart(
+    index,
+    filter,
+    loadBookFn,
+    avoidPrefix,
+  )
 
   const targetWords =
     options.kind === 'time'
@@ -148,20 +187,24 @@ export async function buildPassage(
   const words: PassageWord[] = []
   let ref = start
   let book = firstBook
-  let guard = 0
+  let visits = 0
 
-  while (words.length < targetWords && guard++ < 5000) {
+  while (words.length < targetWords && visits++ < MAX_VERSE_VISITS) {
     const verseText = book.chapters[ref.chapter - 1]?.[ref.verse - 1]
     if (verseText) {
-      for (const token of wordsOf(verseText)) {
-        words.push({ text: token, ref: { ...ref } })
+      const tokens = wordsOf(verseText)
+      if (verseMatchesLength(tokens.length, filter.length)) {
+        for (const token of tokens) {
+          words.push({ text: token, ref: { ...ref } })
+        }
       }
     }
 
-    ref = advanceRef(index, ref)
-    if (ref.bookId !== book.id) {
-      book = await loadBookFn(ref.bookId)
+    const next = nextRefInScope(index, ref, scopeIds)
+    if (next.bookId !== book.id) {
+      book = await loadBookFn(next.bookId)
     }
+    ref = next
   }
 
   if (!words.length) throw new Error('Der Bibeltext ist leer.')
@@ -175,8 +218,15 @@ export async function buildPassage(
 }
 
 /** Warms the cache with a random book so the next passage feels instant. */
-export function prefetchRandomBook(index: BibleIndex): void {
-  const meta = weightedPick(index.books, (book) => book.words)
+export function prefetchRandomBook(index: BibleIndex, filter?: VerseFilter): void {
+  const books = booksInScope(index, filter?.scope ?? 'all').filter(
+    (book) =>
+      !filter ||
+      filter.length === 'all' ||
+      (book.lengths?.[filter.length]?.verses ?? 0) > 0,
+  )
+  if (!books.length) return
+  const meta = weightedPick(books, (book) => book.words)
   void loadBook(meta.id).catch(() => {
     // Prefetching is best-effort.
   })

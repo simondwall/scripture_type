@@ -16,6 +16,11 @@ const index = {
       ],
       verses: 56,
       words: 700,
+      lengths: {
+        short: { verses: 20, words: 200 },
+        medium: { verses: 25, words: 350 },
+        long: { verses: 11, words: 150 },
+      },
     },
     {
       id: 2,
@@ -26,6 +31,11 @@ const index = {
       chapters: [{ chapter: 1, verses: 22, words: 300 }],
       verses: 22,
       words: 300,
+      lengths: {
+        short: { verses: 8, words: 80 },
+        medium: { verses: 10, words: 140 },
+        long: { verses: 4, words: 80 },
+      },
     },
   ],
 } as BibleIndex

@@ -63,8 +63,12 @@
     }
   }
 
+  function hasOpenDialog(): boolean {
+    return Boolean(document.querySelector('[data-slot="dialog-content"][data-state="open"]'))
+  }
+
   function handleWindowFocus() {
-    if (document.querySelector('[role="dialog"]')) return
+    if (hasOpenDialog()) return
     if (test.status === 'ready' || test.status === 'running') focusInput()
   }
 
@@ -72,7 +76,7 @@
   function handleWindowTypingKey(event: KeyboardEvent) {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
     if (document.activeElement === inputEl) return
-    if (document.querySelector('[role="dialog"]')) return
+    if (hasOpenDialog()) return
     if (test.status !== 'ready' && test.status !== 'running') return
     if (event.key.length !== 1 || event.key === ' ') return
 

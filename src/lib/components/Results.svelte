@@ -30,7 +30,9 @@
   <div class="results">
     <header class="results-header">
       <div>
-        <p class="results-eyebrow">Ergebnis · {modeLabel}</p>
+        <p class="results-eyebrow">
+          Ergebnis · {modeLabel}{test.filterActive ? ` · ${test.filterDescription}` : ''}
+        </p>
         <h1 class="results-title">Geschafft.</h1>
         <p class="results-reference">{result.reference}</p>
       </div>

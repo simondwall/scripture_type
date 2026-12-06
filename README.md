@@ -7,12 +7,15 @@ und shadcn-svelte. Läuft vollständig statisch auf GitHub Pages.
 ## Funktionen
 
 - **Zeitmodus** (15/30/60/120 s) und **Wörtermodus** (10/25/50/100)
+- **Versfilter**: ganze Bibel, Altes/Neues Testament oder ein einzelnes Buch;
+  zusätzlich nach Verslänge (kurz 1–17, mittel 18–29, lang 30+ Wörter)
 - Zusammenhängende Abschnitte aus aufeinanderfolgenden Versen – kein wildes
   Springen zwischen einzelnen Versen
 - Live-WPM, Genauigkeit, Countdown, animierter Cursor und Zeilenfokus
 - Ergebnisansicht mit WPM, Genauigkeit, Roh-WPM, Konsistenz, Zeichenstatistik
   und einem selbst gezeichneten Verlaufsdiagramm
-- Bestleistungen pro Modus und Länge, gespeichert im Browser
+- Bestleistungen pro Modus und Testlänge, gespeichert im Browser (die
+  Versfilter verändern den Schwierigkeitsgrad der Bestleistung nicht)
 - 12 Farbschemata (dunkel und hell), inkl. Pergament-Theme
 - Deutsche Oberfläche, Tastatursteuerung und responsive Darstellung
 - Kein Backend, kein Konto, keine Analyse: Einstellungen und Bestleistungen

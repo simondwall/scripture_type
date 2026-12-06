@@ -4,6 +4,11 @@ export interface ChapterMeta {
   words: number
 }
 
+export interface LengthBucket {
+  verses: number
+  words: number
+}
+
 export interface BookMeta {
   id: number
   osis: string
@@ -13,6 +18,7 @@ export interface BookMeta {
   chapters: ChapterMeta[]
   verses: number
   words: number
+  lengths: Record<'short' | 'medium' | 'long', LengthBucket>
 }
 
 export interface BibleIndex {

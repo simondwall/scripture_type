@@ -29,6 +29,7 @@
           Getippt wird die <strong>Elberfelder Bibel 1905</strong> (unrevidierte Fassung).
           Der Text ist gemeinfrei. Quelle: eBible.org (Edition <em>deuelo</em>), aufbereitet
           über das <a href="https://github.com/midvash/bible-data" target="_blank" rel="noreferrer">bible-data</a>-Projekt.
+          Für neue Tests lassen sich Bereich und Verslänge filtern.
         </p>
         <p class="about-note">
           Die ELB-BK von bibelkommentare.de ist urheberrechtlich geschützt und wird hier

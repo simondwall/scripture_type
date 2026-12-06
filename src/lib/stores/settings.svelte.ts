@@ -1,3 +1,10 @@
+import {
+  isVerseLength,
+  isVerseScope,
+  type VerseFilter,
+  type VerseLength,
+  type VerseScope,
+} from '$lib/bible/filters'
 import { defaultThemeId, themes } from '$lib/themes/themes'
 
 export type TestMode = 'time' | 'words'
@@ -7,6 +14,8 @@ export interface Settings {
   mode: TestMode
   time: number
   words: number
+  scope: VerseScope
+  verseLength: VerseLength
 }
 
 const STORAGE_KEY = 'scripturetype:settings:v1'
@@ -18,30 +27,47 @@ const defaults: Settings = {
   mode: 'time',
   time: 30,
   words: 25,
-}
-
-function isValid(settings: Partial<Settings>): settings is Settings {
-  return (
-    typeof settings.theme === 'string' &&
-    themes.some((theme) => theme.id === settings.theme) &&
-    (settings.mode === 'time' || settings.mode === 'words') &&
-    typeof settings.time === 'number' &&
-    TIME_OPTIONS.includes(settings.time) &&
-    typeof settings.words === 'number' &&
-    WORD_OPTIONS.includes(settings.words)
-  )
+  scope: 'all',
+  verseLength: 'all',
 }
 
 function load(): Settings {
-  if (typeof localStorage === 'undefined') return { ...defaults }
+  const settings = { ...defaults }
+  if (typeof localStorage === 'undefined') return settings
+
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return { ...defaults }
-    const parsed = JSON.parse(raw) as Partial<Settings>
-    return isValid(parsed) ? parsed : { ...defaults }
+    if (!raw) return settings
+    const parsed = JSON.parse(raw) as Partial<Settings> | null
+    if (!parsed || typeof parsed !== 'object') return settings
+
+    if (typeof parsed.theme === 'string' && themes.some((theme) => theme.id === parsed.theme)) {
+      settings.theme = parsed.theme
+    }
+    if (parsed.mode === 'time' || parsed.mode === 'words') {
+      settings.mode = parsed.mode
+    }
+    if (typeof parsed.time === 'number' && TIME_OPTIONS.includes(parsed.time)) {
+      settings.time = parsed.time
+    }
+    if (typeof parsed.words === 'number' && WORD_OPTIONS.includes(parsed.words)) {
+      settings.words = parsed.words
+    }
+    if (isVerseScope(parsed.scope)) {
+      settings.scope = parsed.scope
+    }
+    if (isVerseLength(parsed.verseLength)) {
+      settings.verseLength = parsed.verseLength
+    }
   } catch {
-    return { ...defaults }
+    // Fall back to defaults for malformed or unavailable storage.
   }
+
+  return settings
+}
+
+export function filterFromSettings(settings: Settings): VerseFilter {
+  return { scope: settings.scope, length: settings.verseLength }
 }
 
 class SettingsStore {
