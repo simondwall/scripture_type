@@ -7,6 +7,10 @@
   let inputEl = $state<HTMLInputElement | null>(null)
   let wordsEl = $state<HTMLDivElement | null>(null)
   let focused = $state(false)
+  // Dead keys (macOS Option+u etc.) and IMEs build their result over several
+  // events. Never clear the input while a composition is in progress.
+  let composing = false
+  let pendingComposition = ''
   let caretX = $state(0)
   let caretY = $state(0)
   let caretVisible = $state(false)
@@ -51,12 +55,39 @@
 
   function handleInput(event: Event) {
     const input = event.currentTarget as HTMLInputElement
+    if (composing || (event as InputEvent).isComposing) return
+
     const value = input.value
     input.value = ''
-    if (value) test.insert(value)
+    if (value) {
+      pendingComposition = ''
+      test.insert(value)
+    }
+  }
+
+  function handleCompositionStart() {
+    composing = true
+  }
+
+  function handleCompositionEnd(event: CompositionEvent) {
+    composing = false
+    const input = event.currentTarget as HTMLInputElement
+    pendingComposition = input.value || event.data || ''
+
+    // Browsers usually emit a final input event after compositionend. If they
+    // do not, or it arrives empty, commit the composition on the next tick.
+    setTimeout(() => {
+      if (!inputEl) return
+      const value = inputEl.value || pendingComposition
+      pendingComposition = ''
+      if (!value) return
+      inputEl.value = ''
+      test.insert(value)
+    }, 0)
   }
 
   function handleKeydown(event: KeyboardEvent) {
+    if (composing) return
     if (event.key === 'Backspace' && !event.isComposing) {
       event.preventDefault()
       test.backspace()
@@ -78,6 +109,10 @@
     if (document.activeElement === inputEl) return
     if (hasOpenDialog()) return
     if (test.status !== 'ready' && test.status !== 'running') return
+    if (event.key === 'Dead' || event.key === 'Process') {
+      focusInput()
+      return
+    }
     if (event.key.length !== 1 || event.key === ' ') return
 
     event.preventDefault()
@@ -157,6 +192,8 @@
       spellcheck="false"
       inputmode="text"
       oninput={handleInput}
+      oncompositionstart={handleCompositionStart}
+      oncompositionend={handleCompositionEnd}
       onkeydown={handleKeydown}
       onpaste={(event) => event.preventDefault()}
       ondrop={(event) => event.preventDefault()}
