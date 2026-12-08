@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#191714" />
+    <title>Lizenzen – ScriptureType</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #191714;
+        --text: #e8e2d6;
+        --sub: #9a9384;
+        --main: #a9b78b;
+        --line: #332e27;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse 80% 55% at 50% -10%, rgba(169, 183, 139, 0.08), transparent 70%),
+          var(--bg);
+        color: var(--text);
+        font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+        line-height: 1.6;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 3rem 1.4rem 4rem;
+      }
+      a {
+        color: var(--main);
+        text-underline-offset: 0.18em;
+      }
+      .back {
+        display: inline-block;
+        margin-bottom: 2rem;
+        font-size: 0.82rem;
+        color: var(--sub);
+        text-decoration: none;
+      }
+      .back:hover {
+        color: var(--text);
+      }
+      h1 {
+        margin: 0;
+        font-family: 'Source Serif 4', Georgia, serif;
+        font-size: clamp(2rem, 5vw, 2.8rem);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .lede {
+        margin: 0.55rem 0 2.2rem;
+        color: var(--sub);
+      }
+      section {
+        padding: 1.25rem 0;
+        border-top: 1px solid var(--line);
+      }
+      h2 {
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+        margin: 0 0 0.55rem;
+        font-family: 'Source Serif 4', Georgia, serif;
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+      .tag {
+        font-family: ui-monospace, 'IBM Plex Mono', monospace;
+        font-size: 0.62rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--main);
+      }
+      p {
+        margin: 0.35rem 0;
+        color: var(--sub);
+        font-size: 0.92rem;
+      }
+      ul {
+        margin: 0.5rem 0 0;
+        padding-left: 1.2rem;
+        color: var(--sub);
+        font-size: 0.9rem;
+      }
+      li {
+        margin: 0.25rem 0;
+      }
+      .files {
+        display: grid;
+        gap: 0.35rem;
+        margin-top: 0.8rem;
+        font-family: ui-monospace, 'IBM Plex Mono', monospace;
+        font-size: 0.78rem;
+      }
+      footer {
+        margin-top: 2.5rem;
+        padding-top: 1.2rem;
+        border-top: 1px solid var(--line);
+        color: var(--sub);
+        font-size: 0.78rem;
+      }
+      .note {
+        margin-top: 0.75rem;
+        padding: 0.7rem 0.85rem;
+        border-left: 2px solid var(--main);
+        background: rgba(169, 183, 139, 0.05);
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="../">← Zurück zu ScriptureType</a>
+      <h1>Lizenzen &amp; Danksagungen</h1>
+      <p class="lede">
+        ScriptureType wird aus offenen Bausteinen zusammengesetzt. Hier stehen die
+        Lizenztexte der Bestandteile, die mit der Website ausgeliefert werden.
+      </p>
+
+      <section>
+        <h2>ScriptureType <span class="tag">MIT</span></h2>
+        <p>
+          Der Quellcode dieser Anwendung steht unter der MIT-Lizenz. Die vollständige
+          Lizenz liegt in der Datei
+          <a href="files/scripturetype-MIT.txt">scripturetype-MIT.txt</a>.
+        </p>
+      </section>
+
+      <section>
+        <h2>Bibeltext <span class="tag">Gemeinfrei</span></h2>
+        <p>
+          Getippt wird die <strong>Elberfelder Bibel 1905</strong> (unrevidierte
+          Fassung). Der Text ist gemeinfrei. Quelle: eBible.org, Edition
+          <em>deuelo</em>, aufbereitet über das
+          <a href="https://github.com/midvash/bible-data" target="_blank" rel="noreferrer">bible-data</a>-Projekt.
+        </p>
+        <p>
+          Die ELB-BK von bibelkommentare.de ist urheberrechtlich geschützt und wird
+          hier bewusst nicht verwendet.
+        </p>
+        <p><a href="files/elberfelder-1905.txt">Vollständiger Lizenz- und Quellenhinweis</a></p>
+      </section>
+
+      <section>
+        <h2>Schriften <span class="tag">SIL OFL 1.1</span></h2>
+        <p>
+          Source Sans 3, Source Serif 4 und IBM Plex Mono werden lokal ausgeliefert
+          und stehen unter der SIL Open Font License 1.1.
+        </p>
+        <div class="files">
+          <a href="files/OFL-source-sans-3.txt">Source Sans 3 – OFL-Lizenz</a>
+          <a href="files/OFL-source-serif-4.txt">Source Serif 4 – OFL-Lizenz</a>
+          <a href="files/OFL-ibm-plex-mono.txt">IBM Plex Mono – OFL-Lizenz</a>
+        </div>
+      </section>
+
+      <section>
+        <h2>Icons <span class="tag">ISC</span></h2>
+        <p>
+          Die verwendeten Icons stammen aus Lucide und stehen unter der
+          ISC-Lizenz. Die Lizenz enthält zusätzlich Hinweise auf vom
+          Feather-Projekt abgeleitete Icons.
+        </p>
+        <p><a href="files/lucide-ISC.txt">Lucide – ISC-Lizenz</a></p>
+      </section>
+
+      <section>
+        <h2>Bibliotheken <span class="tag">MIT</span></h2>
+        <p>
+          Die Oberfläche und der Browser-Build verwenden folgende
+          MIT-lizenzierte Bibliotheken. Die jeweiligen Copyright- und
+          Lizenzhinweise sind in den verlinkten Dateien enthalten.
+        </p>
+        <ul>
+          <li>Svelte</li>
+          <li>bits-ui</li>
+          <li>shadcn-svelte</li>
+          <li>Tailwind CSS</li>
+          <li>tailwind-variants</li>
+          <li>clsx</li>
+          <li>tailwind-merge</li>
+          <li>tw-animate-css</li>
+        </ul>
+        <div class="files">
+          <a href="files/svelte-MIT.txt">Svelte</a>
+          <a href="files/bits-ui-MIT.txt">bits-ui</a>
+          <a href="files/shadcn-svelte-MIT.txt">shadcn-svelte</a>
+          <a href="files/tailwindcss-MIT.txt">Tailwind CSS</a>
+          <a href="files/tailwind-variants-MIT.txt">tailwind-variants</a>
+          <a href="files/clsx-MIT.txt">clsx</a>
+          <a href="files/tailwind-merge-MIT.txt">tailwind-merge</a>
+          <a href="files/tw-animate-css-MIT.txt">tw-animate-css</a>
+        </div>
+      </section>
+
+      <section>
+        <h2>Farbschemata <span class="tag">Eigenständig</span></h2>
+        <p>
+          Die Farbpaletten sind eigenständige Zusammenstellungen für ScriptureType.
+          Einige sind von verbreiteten Community-Farbschemata inspiriert; die Namen
+          dienen der Beschreibung und begründen keine Verbindung zu den jeweiligen
+          Projekten.
+        </p>
+        <p class="note">
+          ScriptureType ist ein unabhängiges Projekt und steht in keiner Verbindung
+          zu Monkeytype. Es wurde kein Monkeytype-Quellcode übernommen.
+        </p>
+      </section>
+
+      <section>
+        <h2>Weitere Build-Abhängigkeiten <span class="tag">Open Source</span></h2>
+        <p>
+          Vite, TypeScript, Vitest, svelte-check und ihre transitiven Abhängigkeiten
+          stehen unter MIT-, Apache-2.0- oder BSD-Lizenzen. Sie werden zum Bauen der
+          Website verwendet; ihre vollständigen Lizenztexte liegen in den jeweiligen
+          npm-Paketen und im Repository unter <code>pnpm-lock.yaml</code>.
+        </p>
+      </section>
+
+      <footer>
+        <p>
+          Diese Seite ist Teil der ausgelieferten Website. Bei Fragen zu Lizenzen
+          oder zur Herkunft einzelner Inhalte: siehe
+          <a href="../">ScriptureType</a>.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

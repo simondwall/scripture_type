@@ -22,14 +22,14 @@ export const themes: Theme[] = [
     name: 'Scriptorium',
     dark: true,
     colors: {
-      bg: '#191614',
-      text: '#e9e1d3',
-      sub: '#7c7263',
-      subAlt: '#28231e',
-      main: '#d5a65c',
-      caret: '#d5a65c',
-      error: '#d95c4a',
-      errorExtra: '#8c342b',
+      bg: '#191714',
+      text: '#e8e2d6',
+      sub: '#7d776a',
+      subAlt: '#27231d',
+      main: '#a9b78b',
+      caret: '#a9b78b',
+      error: '#cf6b5b',
+      errorExtra: '#8a3f35',
     },
   },
   {
@@ -37,49 +37,49 @@ export const themes: Theme[] = [
     name: 'Pergament',
     dark: false,
     colors: {
-      bg: '#f3ead6',
-      text: '#3a3226',
-      sub: '#8a7c65',
-      subAlt: '#e6dabd',
-      main: '#9a4d1f',
-      caret: '#9a4d1f',
-      error: '#b23a34',
-      errorExtra: '#7e201c',
+      bg: '#f2ead9',
+      text: '#3b3429',
+      sub: '#8b7f6c',
+      subAlt: '#e5d9c1',
+      main: '#6f7b52',
+      caret: '#6f7b52',
+      error: '#a8433a',
+      errorExtra: '#7a2d27',
     },
   },
   {
-    id: 'serika-dark',
-    name: 'Serika Dark',
+    id: 'amber-dark',
+    name: 'Amber Dark',
     dark: true,
     colors: {
-      bg: '#323437',
-      text: '#d1d0c5',
-      sub: '#646669',
-      subAlt: '#2c2e31',
-      main: '#e2b714',
-      caret: '#e2b714',
-      error: '#ca4754',
-      errorExtra: '#7e2a33',
+      bg: '#303338',
+      text: '#d3d2c7',
+      sub: '#62656b',
+      subAlt: '#2b2d31',
+      main: '#e0b23c',
+      caret: '#e0b23c',
+      error: '#c74a56',
+      errorExtra: '#7b2a32',
     },
   },
   {
-    id: 'serika-light',
-    name: 'Serika Light',
+    id: 'amber-light',
+    name: 'Amber Light',
     dark: false,
     colors: {
-      bg: '#e1e1e3',
-      text: '#323437',
-      sub: '#aaaeb3',
-      subAlt: '#d1d3d8',
-      main: '#d1a000',
-      caret: '#d1a000',
-      error: '#ca4754',
-      errorExtra: '#7e2a33',
+      bg: '#e3e3e5',
+      text: '#303338',
+      sub: '#a7abb0',
+      subAlt: '#d3d5da',
+      main: '#c99a16',
+      caret: '#c99a16',
+      error: '#c74a56',
+      errorExtra: '#7b2a32',
     },
   },
   {
-    id: 'dracula',
-    name: 'Dracula',
+    id: 'aubergine',
+    name: 'Aubergine',
     dark: true,
     colors: {
       bg: '#282a36',
@@ -93,8 +93,8 @@ export const themes: Theme[] = [
     },
   },
   {
-    id: 'nord',
-    name: 'Nord',
+    id: 'fjord',
+    name: 'Fjord',
     dark: true,
     colors: {
       bg: '#2e3440',
@@ -108,8 +108,8 @@ export const themes: Theme[] = [
     },
   },
   {
-    id: 'gruvbox-dark',
-    name: 'Gruvbox Dark',
+    id: 'ember',
+    name: 'Ember',
     dark: true,
     colors: {
       bg: '#282828',
@@ -123,8 +123,8 @@ export const themes: Theme[] = [
     },
   },
   {
-    id: 'catppuccin-mocha',
-    name: 'Catppuccin Mocha',
+    id: 'mocha',
+    name: 'Mocha',
     dark: true,
     colors: {
       bg: '#1e1e2e',
@@ -138,8 +138,8 @@ export const themes: Theme[] = [
     },
   },
   {
-    id: 'catppuccin-latte',
-    name: 'Catppuccin Latte',
+    id: 'crema',
+    name: 'Crema',
     dark: false,
     colors: {
       bg: '#eff1f5',
@@ -153,8 +153,8 @@ export const themes: Theme[] = [
     },
   },
   {
-    id: 'rose-pine',
-    name: 'Rosé Pine',
+    id: 'rosewood',
+    name: 'Rosewood',
     dark: true,
     colors: {
       bg: '#191724',
@@ -168,8 +168,8 @@ export const themes: Theme[] = [
     },
   },
   {
-    id: 'everforest',
-    name: 'Everforest',
+    id: 'moss',
+    name: 'Moss',
     dark: true,
     colors: {
       bg: '#2d353b',
@@ -183,8 +183,8 @@ export const themes: Theme[] = [
     },
   },
   {
-    id: 'monokai',
-    name: 'Monokai',
+    id: 'charcoal',
+    name: 'Charcoal',
     dark: true,
     colors: {
       bg: '#272822',
@@ -201,8 +201,26 @@ export const themes: Theme[] = [
 
 export const defaultThemeId = 'scriptorium'
 
+/** Old IDs from earlier versions, kept so saved themes survive the rename. */
+export const THEME_ID_MIGRATIONS: Record<string, string> = {
+  'serika-dark': 'amber-dark',
+  'serika-light': 'amber-light',
+  dracula: 'aubergine',
+  nord: 'fjord',
+  'gruvbox-dark': 'ember',
+  'catppuccin-mocha': 'mocha',
+  'catppuccin-latte': 'crema',
+  'rose-pine': 'rosewood',
+  everforest: 'moss',
+  monokai: 'charcoal',
+}
+
+export function migrateThemeId(id: string): string {
+  return THEME_ID_MIGRATIONS[id] ?? id
+}
+
 export function themeById(id: string): Theme {
-  return themes.find((theme) => theme.id === id) ?? themes[0]
+  return themes.find((theme) => theme.id === migrateThemeId(id)) ?? themes[0]
 }
 
 /**

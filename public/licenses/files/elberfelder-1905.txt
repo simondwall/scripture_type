@@ -1,0 +1,10 @@
+Elberfelder Bibel 1905 (unrevidierte Elberfelder Übersetzung)
+
+This text is in the public domain.
+
+Source: eBible.org, edition "deuelo" — https://ebible.org/find/details.php?id=deuelo
+Dataset: https://github.com/midvash/bible-data
+Dataset commit: 9586bd8228a747962df1ee8692730422fb7eb2ec
+
+The 1905 text was used instead of the copyrighted ELB-BK edition from
+bibelkommentare.de (© Verbreitung des christlichen Glaubens e.V.).

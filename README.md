@@ -1,8 +1,8 @@
 # ScriptureType
 
-Ein ruhiger Tipptrainer im Stil von Monkeytype – mit Bibelversen aus der
-**gemeinfreien Elberfelder Bibel 1905**. Gebaut mit Svelte 5, Vite, Tailwind CSS
-und shadcn-svelte. Läuft vollständig statisch auf GitHub Pages.
+Ein ruhiger Tipptrainer mit Bibelversen aus der **gemeinfreien Elberfelder Bibel
+1905**, inspiriert von klassischen Tipptrainern. Gebaut mit Svelte 5, Vite,
+Tailwind CSS und shadcn-svelte. Läuft vollständig statisch auf GitHub Pages.
 
 ## Funktionen
 
@@ -21,7 +21,7 @@ und shadcn-svelte. Läuft vollständig statisch auf GitHub Pages.
   und einem selbst gezeichneten Verlaufsdiagramm
 - Bestleistungen pro Modus und Testlänge, gespeichert im Browser (die
   Versfilter verändern den Schwierigkeitsgrad der Bestleistung nicht)
-- 12 Farbschemata (dunkel und hell), inkl. Pergament-Theme
+- 12 eigenständige Farbschemata (dunkel und hell), inkl. Scriptorium und Pergament
 - Deutsche Oberfläche, Tastatursteuerung und responsive Darstellung
 - Kein Backend, kein Konto, keine Analyse: Einstellungen und Bestleistungen
   liegen ausschließlich im `localStorage`
@@ -71,6 +71,13 @@ Details stehen in `public/bible/elb1905/LICENSE.txt`.
 Der Quellcode steht unter der MIT-Lizenz (siehe `LICENSE`). Die Bibeldaten
 unterliegen der oben genannten Gemeinfreiheit.
 
+Die verwendeten Schriften (Source Sans 3, Source Serif 4, IBM Plex Mono) stehen
+unter der SIL Open Font License 1.1, die Icons unter der ISC-Lizenz und die
+eingesetzten Bibliotheken unter MIT. Die vollständigen Hinweise stehen in
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) und auf der ausgelieferten
+Seite `/licenses`. Die Farbschemata sind eigenständige Paletten; ScriptureType
+ist ein unabhängiges Projekt ohne Verbindung zu Monkeytype.
+
 ## GitHub Pages
 
 1. Repository auf GitHub anlegen und den Code pushen (Branch `main`).
@@ -91,6 +98,7 @@ Bei einer eigenen Domain kann `BASE_PATH=/` beim Build gesetzt werden.
 ```
 scripts/build-bible.mjs      Bibeldaten erzeugen (einmalig / bei Updates)
 public/bible/elb1905/        gebündelte Elberfelder-1905-Daten
+public/licenses/             Lizenzen und Danksagungen für die ausgelieferte Seite
 src/lib/bible/               Ladevorgang, Referenzen, Abschnittsauswahl
 src/lib/engine/              Tipplogik, Metriken, Session-Store
 src/lib/components/          Testoberfläche, Ergebnisse, Dialoge

@@ -6,7 +6,7 @@ import {
   type VerseScope,
 } from '$lib/bible/filters'
 import type { TextPreprocessing } from '$lib/bible/preprocess'
-import { defaultThemeId, themes } from '$lib/themes/themes'
+import { defaultThemeId, migrateThemeId, themes } from '$lib/themes/themes'
 
 export type TestMode = 'time' | 'words'
 
@@ -52,8 +52,9 @@ function load(): Settings {
     const parsed = JSON.parse(raw) as Partial<Settings> | null
     if (!parsed || typeof parsed !== 'object') return settings
 
-    if (typeof parsed.theme === 'string' && themes.some((theme) => theme.id === parsed.theme)) {
-      settings.theme = parsed.theme
+    if (typeof parsed.theme === 'string') {
+      const theme = migrateThemeId(parsed.theme)
+      if (themes.some((entry) => entry.id === theme)) settings.theme = theme
     }
     if (parsed.mode === 'time' || parsed.mode === 'words') {
       settings.mode = parsed.mode

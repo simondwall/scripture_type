@@ -8,9 +8,11 @@
     DialogTitle,
   } from '$lib/components/ui/dialog'
   import { Button } from '$lib/components/ui/button'
-  import { BookOpen, HardDrive, Keyboard } from '@lucide/svelte'
+  import { BookOpen, FileText, HardDrive, Keyboard } from '@lucide/svelte'
 
   let { open = $bindable(false) }: { open: boolean } = $props()
+
+  const licensesHref = `${import.meta.env.BASE_URL}licenses/`
 </script>
 
 <Dialog bind:open>
@@ -54,6 +56,20 @@
           <span><kbd>Tab</kbd> neuer Abschnitt</span>
           <span><kbd>Esc</kbd> Dialog schließen</span>
         </div>
+      </section>
+
+      <section>
+        <h3><FileText size={16} /> Lizenzen</h3>
+        <p>
+          Schriften, Icons, Bibliotheken und der Bibeltext sind offen lizenziert.
+          Die vollständigen Hinweise stehen unter
+          <a href={licensesHref} target="_blank" rel="noreferrer">Lizenzen und Danksagungen</a>.
+        </p>
+        <p class="about-note">
+          ScriptureType ist ein unabhängiges Projekt ohne Verbindung zu Monkeytype.
+          Die Farbschemata sind eigenständige Paletten; einzelne sind von gängigen
+          Community-Themes inspiriert.
+        </p>
       </section>
     </div>
 

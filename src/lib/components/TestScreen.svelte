@@ -33,11 +33,15 @@
   </div>
 
   <div class="verse-line">
-    {#if loading}
-      <span class="verse-ref loading-ref">Bibeltext wird geladen …</span>
-    {:else}
-      <span class="verse-ref">{test.reference}</span>
-    {/if}
+    <div class="verse-ref-row">
+      <span class="verse-ornament" aria-hidden="true"></span>
+      {#if loading}
+        <span class="verse-ref loading-ref">Bibeltext wird geladen …</span>
+      {:else}
+        <span class="verse-ref">{test.reference}</span>
+      {/if}
+      <span class="verse-ornament" aria-hidden="true"></span>
+    </div>
     <div class="verse-meta">
       {#if test.filterActive}
         <span class="verse-filter" title={test.filterDescription}>{test.filterSummary}</span>

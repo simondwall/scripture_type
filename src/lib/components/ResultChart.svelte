@@ -43,19 +43,21 @@
       wpmPolyline,
       rawPolyline,
       areaPath,
-      grid: [0, 0.25, 0.5, 0.75, 1].map((fraction) => ({
+      yLabels: [0, 0.5, 1].map((fraction) => ({
         y: padT + plotH * fraction,
         value: Math.round(maxY * (1 - fraction)),
       })),
+      midY: padT + plotH / 2,
       xTicks: [0, 0.5, 1].map((fraction) => ({
         x: padL + plotW * fraction,
         value: maxX * fraction,
       })),
-      errorBars: snapshots
+      errorDots: snapshots
         .filter((point) => point.errors > 0)
         .map((point) => ({
           x: x(point.second),
-          height: Math.min(18, 3 + point.errors * 2.5),
+          y: baseY - 4,
+          r: 1.6 + Math.min(2.2, point.errors * 0.35),
         })),
       lastWpm: wpmPoints.at(-1),
     }
@@ -77,22 +79,34 @@
       </linearGradient>
     </defs>
 
-    {#each model.grid as line}
-      <line
-        x1={padL}
-        x2={W - padR}
-        y1={line.y}
-        y2={line.y}
-        stroke="var(--typing-sub-alt)"
-        stroke-width="1"
-      ></line>
+    <line
+      x1={padL}
+      x2={W - padR}
+      y1={baseY}
+      y2={baseY}
+      stroke="var(--typing-sub-alt)"
+      stroke-width="1"
+      opacity="0.9"
+    ></line>
+    <line
+      x1={padL}
+      x2={W - padR}
+      y1={model.midY}
+      y2={model.midY}
+      stroke="var(--typing-sub-alt)"
+      stroke-width="1"
+      opacity="0.55"
+      stroke-dasharray="2 7"
+    ></line>
+
+    {#each model.yLabels as label}
       <text
         x={padL - 8}
-        y={line.y + 3.5}
+        y={label.y + 3.5}
         text-anchor="end"
         fill="var(--typing-sub)"
-        font-size="10"
-        font-family="Roboto Mono, monospace">{line.value}</text
+        font-size="9.5"
+        font-family="IBM Plex Mono, monospace">{label.value}</text
       >
     {/each}
 
@@ -119,16 +133,14 @@
       ></polyline>
     {/if}
 
-    {#each model.errorBars as bar}
-      <rect
-        x={bar.x - 1.5}
-        y={baseY - bar.height}
-        width="3"
-        height={bar.height}
-        rx="1.5"
+    {#each model.errorDots as dot}
+      <circle
+        cx={dot.x}
+        cy={dot.y}
+        r={dot.r}
         fill="var(--typing-error)"
-        opacity="0.75"
-      ></rect>
+        opacity="0.62"
+      ></circle>
     {/each}
 
     {#if model.lastWpm}
@@ -147,7 +159,7 @@
         text-anchor={tick.x === padL ? 'start' : tick.x === W - padR ? 'end' : 'middle'}
         fill="var(--typing-sub)"
         font-size="10"
-        font-family="Roboto Mono, monospace">{Math.round(tick.value)}s</text
+        font-family="IBM Plex Mono, monospace">{Math.round(tick.value)}s</text
       >
     {/each}
   </svg>
