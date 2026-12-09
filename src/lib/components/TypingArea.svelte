@@ -90,7 +90,11 @@
     if (composing) return
     if (event.key === 'Backspace' && !event.isComposing) {
       event.preventDefault()
-      test.backspace()
+      if (event.altKey || event.ctrlKey) {
+        test.deleteWord()
+      } else {
+        test.backspace()
+      }
     }
   }
 

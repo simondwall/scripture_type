@@ -17,6 +17,7 @@ import { formatRange, refKey } from '$lib/bible/refs'
 import type { BibleIndex, PassageWord } from '$lib/bible/types'
 import { pbs, type PersonalBest } from '$lib/stores/pbs.svelte'
 import type { TestMode } from '$lib/stores/settings.svelte'
+import { backspaceEdit, deleteWordEdit } from './editing'
 import {
   EXTRA_CHAR_LIMIT,
   accuracyFailReached,
@@ -252,17 +253,16 @@ class TypingSession {
 
   backspace(): void {
     if (this.status !== 'running' && this.status !== 'ready') return
-    const value = this.typed[this.activeIndex] ?? ''
+    const next = backspaceEdit({ typed: this.typed, activeIndex: this.activeIndex })
+    this.typed = next.typed
+    this.activeIndex = next.activeIndex
+  }
 
-    if (value.length > 0) {
-      this.typed[this.activeIndex] = value.slice(0, -1)
-      return
-    }
-    if (this.activeIndex > 0) {
-      this.activeIndex--
-      const previous = this.typed[this.activeIndex] ?? ''
-      this.typed[this.activeIndex] = previous.slice(0, -1)
-    }
+  deleteWord(): void {
+    if (this.status !== 'running' && this.status !== 'ready') return
+    const next = deleteWordEdit({ typed: this.typed, activeIndex: this.activeIndex })
+    this.typed = next.typed
+    this.activeIndex = next.activeIndex
   }
 
   #typeChar(char: string): void {

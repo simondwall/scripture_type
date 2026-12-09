@@ -33,6 +33,8 @@ Tailwind CSS und shadcn-svelte. Läuft vollständig statisch auf GitHub Pages.
 | --- | --- |
 | `Tab` | neuer Abschnitt (startet einen neuen Test) |
 | `Esc` | Dialog schließen |
+| `Backspace` | Zeichen löschen |
+| `Opt`/`Strg` + `Backspace` | ganzes Wort löschen |
 
 ## Entwicklung
 

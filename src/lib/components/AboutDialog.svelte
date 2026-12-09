@@ -55,6 +55,7 @@
         <div class="shortcut-list">
           <span><kbd>Tab</kbd> neuer Abschnitt</span>
           <span><kbd>Esc</kbd> Dialog schließen</span>
+          <span><kbd>Opt/Strg</kbd> + <kbd>⌫</kbd> ganzes Wort löschen</span>
         </div>
       </section>
 
