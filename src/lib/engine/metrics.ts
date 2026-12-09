@@ -4,6 +4,14 @@ export interface Attempt {
   correct: boolean
   at: number
   space: boolean
+  /** Expected character at this position, when the attempt belongs to the text. */
+  expected?: string
+  /** Character the user actually typed. */
+  typed?: string
+  wordIndex?: number
+  charIndex?: number
+  /** Expected character immediately before this one, inside the same word. */
+  previousExpected?: string
 }
 
 export interface Snapshot {

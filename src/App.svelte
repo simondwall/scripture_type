@@ -3,6 +3,7 @@
   import AboutDialog from '$lib/components/AboutDialog.svelte'
   import Footer from '$lib/components/Footer.svelte'
   import Header from '$lib/components/Header.svelte'
+  import StatsScreen from '$lib/components/StatsScreen.svelte'
   import TestScreen from '$lib/components/TestScreen.svelte'
   import ThemePicker from '$lib/components/ThemePicker.svelte'
   import { test } from '$lib/engine/session.svelte'
@@ -16,6 +17,7 @@
 
   let themeOpen = $state(false)
   let aboutOpen = $state(false)
+  let view = $state<'typing' | 'stats'>('typing')
 
   const amount = $derived(amountForSettings(settings.value))
 
@@ -46,7 +48,7 @@
   })
 
   $effect(() => {
-    if (!themeOpen && !aboutOpen) {
+    if (!themeOpen && !aboutOpen && view === 'typing') {
       tick().then(() => {
         if (test.status === 'ready' || test.status === 'running') {
           document.querySelector<HTMLInputElement>('.typing-input')?.focus({ preventScroll: true })
@@ -55,8 +57,18 @@
     }
   })
 
+  function openStats() {
+    if (test.status === 'running') return
+    view = 'stats'
+  }
+
+  function closeStats() {
+    view = 'typing'
+  }
+
   function handleGlobalKeydown(event: KeyboardEvent) {
     if (event.defaultPrevented) return
+    if (view === 'stats') return
     if (event.key !== 'Tab' || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
       return
     }
@@ -93,10 +105,20 @@
 <svelte:window onkeydown={handleGlobalKeydown} />
 
 <div class="app-shell">
-  <Header onTheme={() => (themeOpen = true)} onAbout={() => (aboutOpen = true)} />
+  <Header
+    onTheme={() => (themeOpen = true)}
+    onAbout={() => (aboutOpen = true)}
+    onStats={openStats}
+    statsDisabled={test.status === 'running'}
+    statsActive={view === 'stats'}
+  />
 
   <main class="app-main">
-    <TestScreen />
+    {#if view === 'stats'}
+      <StatsScreen onBack={closeStats} />
+    {:else}
+      <TestScreen />
+    {/if}
   </main>
 
   <Footer onAbout={() => (aboutOpen = true)} />

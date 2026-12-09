@@ -17,6 +17,7 @@ import { formatRange, refKey } from '$lib/bible/refs'
 import { verseAt } from '$lib/bible/story'
 import type { BibleIndex, PassageWord, VerseRef } from '$lib/bible/types'
 import { pbs, type PersonalBest } from '$lib/stores/pbs.svelte'
+import { stats } from '$lib/stores/stats.svelte'
 import { story } from '$lib/stores/story.svelte'
 import type { TestMode } from '$lib/stores/settings.svelte'
 import { backspaceEdit, deleteWordEdit } from './editing'
@@ -440,11 +441,17 @@ class TypingSession {
     const value = this.typed[this.activeIndex] ?? ''
     if (value.length >= word.text.length + EXTRA_CHAR_LIMIT) return
 
-    const expected = word.text[value.length]
+    const charIndex = value.length
+    const expected = word.text[charIndex]
     this.#attempts.push({
       correct: expected === char,
       at: Math.max(0, performance.now() - this.#startedAt),
       space: false,
+      expected,
+      typed: char,
+      wordIndex: this.activeIndex,
+      charIndex,
+      previousExpected: charIndex > 0 ? word.text[charIndex - 1] : undefined,
     })
     this.typed[this.activeIndex] = value + char
 
@@ -468,6 +475,11 @@ class TypingSession {
       correct: value === word.text,
       at: Math.max(0, performance.now() - this.#startedAt),
       space: true,
+      expected: ' ',
+      typed: ' ',
+      wordIndex: this.activeIndex,
+      charIndex: word.text.length,
+      previousExpected: word.text.length > 0 ? word.text[word.text.length - 1] : undefined,
     })
 
     if (this.#checkAccuracyFail()) return
@@ -630,6 +642,18 @@ class TypingSession {
     }
 
     this.result = result
+
+    try {
+      stats.record(this.storyMode ? 'story' : 'freeplay', {
+        attempts: this.#attempts,
+        words: this.words,
+        typed: this.typed,
+        durationMs,
+      })
+    } catch {
+      // Statistics must never break a finished test.
+    }
+
     if (failed || this.storyMode) {
       this.pbInfo = null
     } else {

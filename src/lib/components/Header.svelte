@@ -1,8 +1,20 @@
 <script lang="ts">
-  import { BookOpen, Info, Palette } from '@lucide/svelte'
+  import { BarChart3, BookOpen, Info, Palette } from '@lucide/svelte'
   import { Button } from '$lib/components/ui/button'
 
-  let { onTheme, onAbout }: { onTheme: () => void; onAbout: () => void } = $props()
+  let {
+    onTheme,
+    onAbout,
+    onStats,
+    statsDisabled = false,
+    statsActive = false,
+  }: {
+    onTheme: () => void
+    onAbout: () => void
+    onStats: () => void
+    statsDisabled?: boolean
+    statsActive?: boolean
+  } = $props()
 </script>
 
 <header class="app-header">
@@ -18,6 +30,17 @@
     </div>
 
     <div class="header-actions">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        onclick={onStats}
+        disabled={statsDisabled}
+        class={statsActive ? 'stats-active' : undefined}
+        aria-label="Statistik"
+        title={statsDisabled ? 'Statistik ist während eines Tests nicht verfügbar' : 'Statistik'}
+      >
+        <BarChart3 size={18} />
+      </Button>
       <Button
         variant="ghost"
         size="icon-sm"

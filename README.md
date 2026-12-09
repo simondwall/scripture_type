@@ -11,6 +11,8 @@ Tailwind CSS und shadcn-svelte. Läuft vollständig statisch auf GitHub Pages.
 - **Story-Modus**: die Bibel Buch für Buch, Vers für Vers durchtippen, mit
   Fortschritt pro Buch und für die ganze Bibel; freies Tippen bleibt daneben
   vollständig erhalten
+- **Statistik**: Fehlerquote und Anschlagzeit pro Taste, Buchstabenpaar,
+  Umschalt-Kombination und Wort – getrennt für freies Tippen und Story
 - **Versfilter**: ganze Bibel, Altes/Neues Testament oder ein einzelnes Buch;
   zusätzlich nach Verslänge (kurz 1–17, mittel 18–29, lang 30+ Wörter)
 - **Abbruchbedingung**: Test endet automatisch, wenn die Genauigkeit unter
@@ -114,6 +116,6 @@ src/lib/bible/               Ladevorgang, Referenzen, Abschnittsauswahl
 src/lib/engine/              Tipplogik, Metriken, Session-Store
 src/lib/components/          Testoberfläche, Ergebnisse, Dialoge
 src/lib/components/ui/       shadcn-svelte-Komponenten
-src/lib/stores/              Einstellungen und Bestleistungen (localStorage)
+src/lib/stores/              Einstellungen, Bestleistungen, Story und Statistik (localStorage)
 src/lib/themes/              Farbschemata
 ```

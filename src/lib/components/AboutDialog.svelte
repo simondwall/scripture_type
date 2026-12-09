@@ -58,7 +58,8 @@
           Farbschema, Testart und Bestleistungen liegen ausschließlich im
           <code>localStorage</code> deines Browsers. Es gibt keine Konten, keine Analyse und
           keine Übertragung an Dritte. Wenn du die Websitedaten löschst, sind auch deine
-          Bestleistungen weg.
+          Bestleistungen weg. Das gilt ebenfalls für die Tipp-Statistik und den
+          Story-Fortschritt.
         </p>
       </section>
 
