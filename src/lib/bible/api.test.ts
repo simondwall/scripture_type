@@ -99,7 +99,13 @@ describe('buildPassage', () => {
     )
     expect(start).toBeGreaterThanOrEqual(0)
     const refs = uniqueRefs(passage.words)
-    expect(refs).toEqual(flat.slice(start, start + refs.length))
+    // The passage wraps at the end of the selected scope, so compare against
+    // the wrapped sequence rather than a plain slice.
+    const expected = Array.from(
+      { length: refs.length },
+      (_, index) => flat[(start + index) % flat.length],
+    )
+    expect(refs).toEqual(expected)
   })
 
   it('restricts the scope to the New Testament', async () => {
