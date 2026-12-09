@@ -5,7 +5,7 @@
 </script>
 
 <footer class="app-footer">
-  <span>ELB 1905 · gemeinfrei</span>
+  <span>SCH 1951 · CC BY 4.0</span>
   <span class="footer-dot">·</span>
   <span>Alles bleibt in deinem Browser</span>
   <span class="footer-dot">·</span>

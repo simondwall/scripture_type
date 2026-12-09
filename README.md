@@ -1,7 +1,7 @@
 # ScriptureType
 
-Ein ruhiger Tipptrainer mit Bibelversen aus der **gemeinfreien Elberfelder Bibel
-1905**, inspiriert von klassischen Tipptrainern. Gebaut mit Svelte 5, Vite,
+Ein ruhiger Tipptrainer mit Bibelversen aus der **Schlachter-Bibel 1951**
+(CC BY 4.0), inspiriert von klassischen Tipptrainern. Gebaut mit Svelte 5, Vite,
 Tailwind CSS und shadcn-svelte. Läuft vollständig statisch auf GitHub Pages.
 
 ## Funktionen
@@ -57,22 +57,27 @@ pnpm build:bible # Bibeldaten neu erzeugen (lädt die Quelle herunter)
 
 ## Bibeltext und Lizenz
 
-Der Text ist die **unrevidierte Elberfelder Übersetzung von 1905** und damit
-**gemeinfrei**. Quelle ist die Edition `deuelo` von
-[eBible.org](https://ebible.org/find/details.php?id=deuelo), bezogen über das
-[bible-data](https://github.com/midvash/bible-data)-Projekt (Commit
-`9586bd8`). Die Daten werden beim Build aus `public/bible/elb1905/` geladen.
+Der Text ist die **Schlachter-Bibel 1951**. Quelle ist die Edition `deu1951`
+von [eBible.org](https://ebible.org/deu1951/), © 1951 Genfer Bibelgesellschaft.
+Der Text steht unter der
+[Creative Commons Attribution 4.0-Lizenz (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 
-Die ELB-BK von bibelkommentare.de ist urheberrechtlich geschützt
-(© Verbreitung des christlichen Glaubens e.V.) und wird bewusst **nicht**
-verwendet.
+Für ScriptureType wurde ausschließlich die Rechtschreibung behutsam an die
+heutige deutsche Orthographie angepasst (vor allem ß → ss nach kurzem Vokal,
+z. B. `daß` → `dass`). Wortlaut, Grammatik, Eigennamen und theologische
+Schreibweisen bleiben unverändert. Typografische Anführungszeichen,
+Gedankenstriche und redaktionelle Klammern wurden für die Tastatureingabe
+vereinfacht. Der ursprüngliche Lizenzgeber unterstützt diese Änderungen nicht.
 
-Für die Tastatureingabe wurden typografische Anführungszeichen und
-Gedankenstriche auf ASCII-Zeichen normalisiert. Umlaute und ß bleiben erhalten.
-Details stehen in `public/bible/elb1905/LICENSE.txt`.
+Die Daten werden beim Build aus `public/bible/sch1951/` geladen. Die
+vollständigen Lizenz- und Quellenhinweise stehen in
+`public/bible/sch1951/LICENSE.txt`, die Änderungsliste in
+`public/bible/sch1951/MODIFICATIONS.md`.
 
-Der Quellcode steht unter der MIT-Lizenz (siehe `LICENSE`). Die Bibeldaten
-unterliegen der oben genannten Gemeinfreiheit.
+Der Quellcode steht unter der MIT-Lizenz (siehe `LICENSE`). Der Bibeltext
+unterliegt CC BY 4.0 und bleibt davon getrennt. Bereits gespeicherte
+Bestleistungen bleiben erhalten; sie beziehen sich nun auf die
+Schlachter-Bibel 1951.
 
 Die verwendeten Schriften (Source Sans 3, Source Serif 4, IBM Plex Mono) stehen
 unter der SIL Open Font License 1.1, die Icons unter der ISC-Lizenz und die
@@ -100,7 +105,7 @@ Bei einer eigenen Domain kann `BASE_PATH=/` beim Build gesetzt werden.
 
 ```
 scripts/build-bible.mjs      Bibeldaten erzeugen (einmalig / bei Updates)
-public/bible/elb1905/        gebündelte Elberfelder-1905-Daten
+public/bible/sch1951/        gebündelte Schlachter-1951-Daten
 public/licenses/             Lizenzen und Danksagungen für die ausgelieferte Seite
 src/lib/bible/               Ladevorgang, Referenzen, Abschnittsauswahl
 src/lib/engine/              Tipplogik, Metriken, Session-Store

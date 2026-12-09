@@ -14,11 +14,16 @@ from the public [`/licenses`](public/licenses/index.html) page.
 
 ## Bible text
 
-- **Elberfelder Bibel 1905** — public domain.
-  Source: eBible.org edition `deuelo`, via
-  [midvash/bible-data](https://github.com/midvash/bible-data).
-  See [`public/bible/elb1905/LICENSE.txt`](public/bible/elb1905/LICENSE.txt).
-  The copyrighted ELB-BK edition from bibelkommentare.de is not used.
+- **Schlachter-Bibel 1951** — © 1951 Genfer Bibelgesellschaft, licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  Source: [eBible.org edition `deu1951`](https://ebible.org/deu1951/).
+  See [`public/bible/sch1951/LICENSE.txt`](public/bible/sch1951/LICENSE.txt)
+  for attribution, and
+  [`public/bible/sch1951/MODIFICATIONS.md`](public/bible/sch1951/MODIFICATIONS.md)
+  for the changes made for ScriptureType.
+  The orthography was modernised (mainly ß → ss after a short vowel); wording,
+  grammar and proper names are unchanged. The original licensor does not endorse
+  these changes.
 
 ## Fonts (SIL Open Font License 1.1)
 

@@ -1,0 +1,37 @@
+Schlachter-Bibel 1951
+
+Die Heilige Schrift des Alten und Neuen Testaments nach dem Urtext,
+übersetzt von Franz Eugen Schlachter, neue Überarbeitung 1951 durch die
+Genfer Bibelgesellschaft.
+
+Copyright © 1951 Genfer Bibelgesellschaft
+
+Lizenz: Creative Commons Attribution 4.0 (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Quelle: eBible.org, Edition "deu1951"
+- https://ebible.org/deu1951/
+- https://ebible.org/deu1951/copyright.htm
+- https://eBible.org/Scriptures/deu1951_usfx.zip
+
+Sie dürfen diesen Text in jedem Format teilen und weitergeben, sofern Sie
+die Copyright- und Quellenangaben beibehalten und Änderungen kenntlich
+machen. Die vollständigen Bedingungen stehen unter der oben genannten
+CC-BY-4.0-Lizenz.
+
+Änderungen für ScriptureType:
+- Die Rechtschreibung wurde behutsam an die heutige deutsche Orthographie
+  angepasst (vor allem ß → ss nach kurzem Vokal, z. B. daß → dass).
+  Wortlaut, Grammatik, Eigennamen und theologische Schreibweisen bleiben
+  unverändert.
+- Anführungszeichen, Gedankenstriche und ähnliche Satzzeichen wurden für
+  die Tastatureingabe auf ASCII-Zeichen vereinfacht.
+- Redaktionelle Verseinzählungen wie "(059-11)" sowie die Klammern um
+  ergänzte Wörter wurden entfernt; die Wörter selbst bleiben erhalten.
+- Leerraum wurde normalisiert.
+
+Diese Änderungen werden im Sinne der CC-BY-4.0-Lizenz kenntlich gemacht.
+Der ursprüngliche Lizenzgeber unterstützt diese Änderungen nicht und ist
+für sie nicht verantwortlich.
+
+Eine detaillierte Änderungsliste steht in MODIFICATIONS.md.

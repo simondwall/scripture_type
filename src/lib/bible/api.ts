@@ -20,7 +20,7 @@ import type {
   VerseRef,
 } from './types'
 
-const DATA_DIR = `${import.meta.env.BASE_URL}bible/elb1905/`
+const DATA_DIR = `${import.meta.env.BASE_URL}bible/sch1951/`
 const FULL_BIBLE_TARGET = 900
 const MAX_VERSE_VISITS = 30_000
 

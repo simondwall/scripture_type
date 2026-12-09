@@ -12,6 +12,7 @@ export interface LengthBucket {
 export interface BookMeta {
   id: number
   osis: string
+  usfm?: string
   name: string
   short: string
   testament: 'OT' | 'NT'
@@ -30,8 +31,9 @@ export interface BibleIndex {
   licenseNote: string
   source: {
     dataset: string
-    commit: string
+    commit?: string
     primary: string
+    retrieved?: string
   }
   generatedAt: string
   totals: {

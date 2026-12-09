@@ -54,7 +54,7 @@
           Min. {test.failAccuracy} %
         </span>
       {/if}
-      <span class="verse-translation">ELB 1905</span>
+      <span class="verse-translation">SCH 1951</span>
     </div>
   </div>
 
