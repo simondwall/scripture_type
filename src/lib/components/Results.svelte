@@ -18,7 +18,9 @@
     result
       ? result.mode === 'time'
         ? `${result.amount} Sekunden`
-        : `${result.amount} Wörter`
+        : result.mode === 'words'
+          ? `${result.amount} Wörter`
+          : 'Ein Vers'
       : '',
   )
 

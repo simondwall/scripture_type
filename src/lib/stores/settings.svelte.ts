@@ -8,7 +8,7 @@ import {
 import type { TextPreprocessing } from '$lib/bible/preprocess'
 import { defaultThemeId, migrateThemeId, themes } from '$lib/themes/themes'
 
-export type TestMode = 'time' | 'words'
+export type TestMode = 'time' | 'words' | 'verse'
 
 export interface Settings {
   theme: string
@@ -56,7 +56,7 @@ function load(): Settings {
       const theme = migrateThemeId(parsed.theme)
       if (themes.some((entry) => entry.id === theme)) settings.theme = theme
     }
-    if (parsed.mode === 'time' || parsed.mode === 'words') {
+    if (parsed.mode === 'time' || parsed.mode === 'words' || parsed.mode === 'verse') {
       settings.mode = parsed.mode
     }
     if (typeof parsed.time === 'number' && TIME_OPTIONS.includes(parsed.time)) {
@@ -95,6 +95,12 @@ function load(): Settings {
 
 export function filterFromSettings(settings: Settings): VerseFilter {
   return { scope: settings.scope, length: settings.verseLength }
+}
+
+export function amountForSettings(settings: Settings): number {
+  if (settings.mode === 'time') return settings.time
+  if (settings.mode === 'words') return settings.words
+  return 1
 }
 
 export function preprocessingFromSettings(settings: Settings): TextPreprocessing {

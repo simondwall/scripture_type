@@ -444,6 +444,13 @@ input {
 	opacity: 1;
 }
 
+.mode-note {
+	font-family: var(--font-mono);
+	font-size: 0.67rem;
+	color: var(--typing-sub);
+	white-space: nowrap;
+}
+
 .test-config-pb {
 	display: flex;
 	align-items: baseline;
@@ -1529,6 +1536,10 @@ kbd {
 
 	.filter-trigger-text {
 		max-width: 8rem;
+	}
+
+	.mode-note {
+		white-space: normal;
 	}
 
 	.verse-line {

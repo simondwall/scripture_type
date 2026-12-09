@@ -182,6 +182,37 @@ describe('buildPassage', () => {
     expect(passage.words[0].text).toBe('Ueber')
   })
 
+  it('returns one complete verse in verse mode', async () => {
+    const passage = await buildPassage(
+      index,
+      { kind: 'verse', filter: { scope: 'nt', length: 'short' } },
+      load,
+    )
+    expect(passage.words).toHaveLength(5)
+    expect(passage.start).toEqual(passage.end)
+    expect(passage.words.every((word) => word.ref.bookId === 2)).toBe(true)
+    expect(new Set(passage.words.map((word) => word.ref.verse)).size).toBe(1)
+  })
+
+  it('preprocesses the complete verse', async () => {
+    const passage = await buildPassage(
+      index,
+      {
+        kind: 'verse',
+        filter: { scope: 'all', length: 'short' },
+        preprocess: { stripPunctuation: true, lowercase: true, simplifyUmlauts: false },
+      },
+      load,
+    )
+    expect(passage.words.map((word) => word.text)).toEqual([
+      'eins',
+      'zwei',
+      'drei',
+      'vier',
+      'fünf',
+    ])
+  })
+
   it('fills a time test by wrapping a small filtered pool', async () => {
     const passage = await buildPassage(
       index,

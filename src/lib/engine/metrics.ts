@@ -33,7 +33,7 @@ export interface Result {
   durationMs: number
   counts: CharCounts
   snapshots: Snapshot[]
-  mode: 'time' | 'words'
+  mode: 'time' | 'words' | 'verse'
   amount: number
   startRef: VerseRef
   endRef: VerseRef

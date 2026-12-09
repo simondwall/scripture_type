@@ -68,3 +68,4 @@ export interface Passage {
 export type PassageOptions =
   | { kind: 'time'; seconds: number }
   | { kind: 'words'; words: number }
+  | { kind: 'verse' }

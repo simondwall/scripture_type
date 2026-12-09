@@ -107,6 +107,7 @@ async function pickStart(
   filter: VerseFilter,
   loadBookFn: (id: number) => Promise<BookData>,
   avoidPrefix?: string,
+  avoidVerse?: string,
 ): Promise<{ ref: VerseRef; book: BookData }> {
   const books = booksInScope(index, filter.scope).filter(
     (book) =>
@@ -147,12 +148,14 @@ async function pickStart(
 
     if (!candidates.length) continue
 
-    const fresh =
-      avoidPrefix === undefined
-        ? candidates
-        : candidates.filter((candidate) => {
-            return `${candidate.ref.bookId}:${candidate.ref.chapter}` !== avoidPrefix
-          })
+    const fresh = candidates.filter((candidate) => {
+      const key = `${candidate.ref.bookId}:${candidate.ref.chapter}:${candidate.ref.verse}`
+      if (avoidVerse !== undefined) return key !== avoidVerse
+      if (avoidPrefix !== undefined) {
+        return `${candidate.ref.bookId}:${candidate.ref.chapter}` !== avoidPrefix
+      }
+      return true
+    })
     const pool = fresh.length ? fresh : candidates
     const chosen = weightedPick(pool, (candidate) => candidate.words)
     return { ref: chosen.ref, book }
@@ -182,13 +185,32 @@ export async function buildPassage(
     throw new Error('Für diese Filterkombination gibt es keinen Bibeltext.')
   }
 
-  const avoidPrefix = options.avoidStartKey?.split(':').slice(0, 2).join(':')
+  const avoidPrefix =
+    options.kind === 'verse'
+      ? undefined
+      : options.avoidStartKey?.split(':').slice(0, 2).join(':')
+  const avoidVerse = options.kind === 'verse' ? options.avoidStartKey : undefined
   const { ref: start, book: firstBook } = await pickStart(
     index,
     filter,
     loadBookFn,
     avoidPrefix,
+    avoidVerse,
   )
+
+  if (options.kind === 'verse') {
+    const verseText = firstBook.chapters[start.chapter - 1]?.[start.verse - 1]
+    if (!verseText) throw new Error('Der Bibeltext ist leer.')
+    const tokens = isPreprocessingActive(preprocess)
+      ? preprocessTokens(verseText, preprocess)
+      : wordsOf(verseText)
+    if (!tokens.length) throw new Error('Der Bibeltext ist leer.')
+    return {
+      words: tokens.map((token) => ({ text: token, ref: { ...start } })),
+      start,
+      end: start,
+    }
+  }
 
   const targetWords =
     options.kind === 'time'

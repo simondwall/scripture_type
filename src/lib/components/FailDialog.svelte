@@ -6,6 +6,7 @@
   import { test } from '$lib/engine/session.svelte'
   import {
     FAIL_ACCURACY_OPTIONS,
+    amountForSettings,
     filterFromSettings,
     preprocessingFromSettings,
     settings,
@@ -35,7 +36,7 @@
   function apply() {
     settings.set({ failAccuracy: threshold })
     const mode = settings.value.mode
-    const amount = mode === 'time' ? settings.value.time : settings.value.words
+    const amount = amountForSettings(settings.value)
     void test.start(mode, amount, {
       filter: filterFromSettings(settings.value),
       failAccuracy: threshold,

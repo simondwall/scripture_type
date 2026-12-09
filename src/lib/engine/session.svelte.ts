@@ -172,13 +172,20 @@ class TypingSession {
               filter: this.filter,
               preprocess: this.preprocess,
             }
-          : {
-              kind: 'words',
-              words: amount,
-              avoidStartKey: this.#lastStartKey,
-              filter: this.filter,
-              preprocess: this.preprocess,
-            },
+          : mode === 'words'
+            ? {
+                kind: 'words',
+                words: amount,
+                avoidStartKey: this.#lastStartKey,
+                filter: this.filter,
+                preprocess: this.preprocess,
+              }
+            : {
+                kind: 'verse',
+                avoidStartKey: this.#lastStartKey,
+                filter: this.filter,
+                preprocess: this.preprocess,
+              },
       )
       if (token !== this.#token) return
 

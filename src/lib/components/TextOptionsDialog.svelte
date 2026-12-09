@@ -11,6 +11,7 @@
   } from '$lib/bible/preprocess'
   import { test } from '$lib/engine/session.svelte'
   import {
+    amountForSettings,
     filterFromSettings,
     preprocessingFromSettings,
     settings,
@@ -40,7 +41,7 @@
       simplifyUmlauts: draft.simplifyUmlauts,
     })
     const mode = settings.value.mode
-    const amount = mode === 'time' ? settings.value.time : settings.value.words
+    const amount = amountForSettings(settings.value)
     void test.start(mode, amount, {
       filter: filterFromSettings(settings.value),
       failAccuracy: settings.value.failAccuracy,

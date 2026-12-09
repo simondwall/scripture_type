@@ -9,6 +9,7 @@
   import FilterDialog from './FilterDialog.svelte'
   import TextOptionsDialog from './TextOptionsDialog.svelte'
   import {
+    amountForSettings,
     filterFromSettings,
     preprocessingFromSettings,
     settings,
@@ -21,17 +22,15 @@
   let failOpen = $state(false)
   let textOpen = $state(false)
 
-  const amount = $derived(
-    settings.value.mode === 'time' ? settings.value.time : settings.value.words,
-  )
+  const amount = $derived(amountForSettings(settings.value))
   const pb = $derived(pbs.get(settings.value.mode, amount))
   const options = $derived(settings.value.mode === 'time' ? TIME_OPTIONS : WORD_OPTIONS)
 
   function setMode(value: string) {
-    if (value !== 'time' && value !== 'words') return
+    if (value !== 'time' && value !== 'words' && value !== 'verse') return
     const mode = value as TestMode
     settings.set({ mode })
-    test.start(mode, mode === 'time' ? settings.value.time : settings.value.words, {
+    test.start(mode, amountForSettings(settings.value), {
       filter: filterFromSettings(settings.value),
       failAccuracy: settings.value.failAccuracy,
       preprocess: preprocessingFromSettings(settings.value),
@@ -39,6 +38,7 @@
   }
 
   function setAmount(value: string) {
+    if (settings.value.mode === 'verse') return
     const next = Number(value)
     if (!Number.isFinite(next)) return
     if (settings.value.mode === 'time') {
@@ -66,24 +66,29 @@
     >
       <ToggleGroupItem value="time">Zeit</ToggleGroupItem>
       <ToggleGroupItem value="words">Wörter</ToggleGroupItem>
+      <ToggleGroupItem value="verse">Vers</ToggleGroupItem>
     </ToggleGroup>
 
     <Separator orientation="vertical" class="config-separator" />
 
-    <ToggleGroup
-      type="single"
-      value={String(amount)}
-      onValueChange={setAmount}
-      size="sm"
-      class="config-group"
-      aria-label="Länge des Tests"
-    >
-      {#each options as option (option)}
-        <ToggleGroupItem value={String(option)}>
-          {option}{settings.value.mode === 'time' ? 's' : ''}
-        </ToggleGroupItem>
-      {/each}
-    </ToggleGroup>
+    {#if settings.value.mode === 'verse'}
+      <span class="mode-note">Ein vollständiger Vers</span>
+    {:else}
+      <ToggleGroup
+        type="single"
+        value={String(amount)}
+        onValueChange={setAmount}
+        size="sm"
+        class="config-group"
+        aria-label="Länge des Tests"
+      >
+        {#each options as option (option)}
+          <ToggleGroupItem value={String(option)}>
+            {option}{settings.value.mode === 'time' ? 's' : ''}
+          </ToggleGroupItem>
+        {/each}
+      </ToggleGroup>
+    {/if}
 
     <Separator orientation="vertical" class="config-separator" />
 

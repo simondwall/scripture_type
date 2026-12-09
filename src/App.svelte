@@ -7,6 +7,7 @@
   import ThemePicker from '$lib/components/ThemePicker.svelte'
   import { test } from '$lib/engine/session.svelte'
   import {
+    amountForSettings,
     filterFromSettings,
     preprocessingFromSettings,
     settings,
@@ -16,9 +17,7 @@
   let themeOpen = $state(false)
   let aboutOpen = $state(false)
 
-  const amount = $derived(
-    settings.value.mode === 'time' ? settings.value.time : settings.value.words,
-  )
+  const amount = $derived(amountForSettings(settings.value))
 
   $effect(() => {
     applyTheme(settings.value.theme)

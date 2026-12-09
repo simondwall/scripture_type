@@ -6,7 +6,8 @@ Tailwind CSS und shadcn-svelte. Läuft vollständig statisch auf GitHub Pages.
 
 ## Funktionen
 
-- **Zeitmodus** (15/30/60/120 s) und **Wörtermodus** (10/25/50/100)
+- **Zeitmodus** (15/30/60/120 s), **Wörtermodus** (10/25/50/100) und
+  **Versmodus**: ein vollständiger, gefilterter Vers ohne Zeit- oder Wörterlimit
 - **Versfilter**: ganze Bibel, Altes/Neues Testament oder ein einzelnes Buch;
   zusätzlich nach Verslänge (kurz 1–17, mittel 18–29, lang 30+ Wörter)
 - **Abbruchbedingung**: Test endet automatisch, wenn die Genauigkeit unter
