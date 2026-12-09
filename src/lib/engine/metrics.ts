@@ -25,6 +25,23 @@ export interface CharCounts {
   rawChars: number
 }
 
+export interface StoryResultInfo {
+  bookId: number
+  bookName: string
+  bookCompleted: number
+  bookVerses: number
+  overallCompleted: number
+  overallVerses: number
+  /** True when this finish added one verse to the story progress. */
+  counted: boolean
+  /** True when the verse had already been counted before this replay. */
+  alreadyCompleted: boolean
+  bookFinished: boolean
+  bibleFinished: boolean
+  nextBookId: number | null
+  nextBookName: string | null
+}
+
 export interface Result {
   wpm: number
   raw: number
@@ -41,6 +58,7 @@ export interface Result {
   finishedAt: string
   failed: boolean
   failureReason: string | null
+  story?: StoryResultInfo
 }
 
 export const EXTRA_CHAR_LIMIT = 8
@@ -108,6 +126,11 @@ export function accuracyFromAttempts(attempts: Attempt[]): number {
   if (!attempts.length) return 0
   const correct = attempts.reduce((sum, attempt) => sum + (attempt.correct ? 1 : 0), 0)
   return (correct / attempts.length) * 100
+}
+
+/** True when every word of the passage was left exactly as required. */
+export function allWordsCorrect(words: PassageWord[], typed: string[]): boolean {
+  return words.length > 0 && words.every((word, index) => typed[index] === word.text)
 }
 
 export function accuracyFailReached(

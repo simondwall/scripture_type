@@ -4,6 +4,7 @@ import {
   MIN_ACCURACY_FAIL_ATTEMPTS,
   accuracyFailReached,
   accuracyFromAttempts,
+  allWordsCorrect,
   consistencyFromSnapshots,
   countCharacters,
   formatDuration,
@@ -19,8 +20,7 @@ const words: PassageWord[] = [
   { text: 'Erde', ref: { bookId: 1, chapter: 1, verse: 1 } },
 ]
 
-describe('countCharacters', () => {
-  it('counts matching letters and completed spaces', () => {
+describe('countCharacters', () => {  it('counts matching letters and completed spaces', () => {
     const counts = countCharacters(words, ['Und', 'di', ''], 1)
     expect(counts.correct).toBe(5)
     expect(counts.incorrect).toBe(0)
@@ -124,5 +124,18 @@ describe('formatting', () => {
     expect(formatTimer(65_000)).toBe('1:05')
     expect(formatDuration(2_500)).toBe('2,5s')
     expect(formatDuration(65_000)).toBe('1:05')
+  })
+})
+
+describe('allWordsCorrect', () => {
+  it('requires every word to match exactly', () => {
+    expect(allWordsCorrect(words, ['Und', 'die', 'Erde'])).toBe(true)
+    expect(allWordsCorrect(words, ['Und', 'die', 'Erdx'])).toBe(false)
+    expect(allWordsCorrect(words, ['Und', 'dXe', 'Erde'])).toBe(false)
+    expect(allWordsCorrect(words, ['Und', 'die', ''])).toBe(false)
+  })
+
+  it('treats an empty passage as incomplete', () => {
+    expect(allWordsCorrect([], [])).toBe(false)
   })
 })

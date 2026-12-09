@@ -8,6 +8,9 @@ Tailwind CSS und shadcn-svelte. Läuft vollständig statisch auf GitHub Pages.
 
 - **Zeitmodus** (15/30/60/120 s), **Wörtermodus** (10/25/50/100) und
   **Versmodus**: ein vollständiger, gefilterter Vers ohne Zeit- oder Wörterlimit
+- **Story-Modus**: die Bibel Buch für Buch, Vers für Vers durchtippen, mit
+  Fortschritt pro Buch und für die ganze Bibel; freies Tippen bleibt daneben
+  vollständig erhalten
 - **Versfilter**: ganze Bibel, Altes/Neues Testament oder ein einzelnes Buch;
   zusätzlich nach Verslänge (kurz 1–17, mittel 18–29, lang 30+ Wörter)
 - **Abbruchbedingung**: Test endet automatisch, wenn die Genauigkeit unter

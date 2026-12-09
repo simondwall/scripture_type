@@ -39,7 +39,9 @@
             >CC BY 4.0</a
           >. Für neue Tests lassen sich Bereich und Verslänge filtern. Der Text kann
           außerdem ohne Satzzeichen, in Kleinschreibung oder mit ausgeschriebenen
-          Umlauten getippt werden.
+          Umlauten getippt werden. Im <strong>Story-Modus</strong> wanderst du Buch für
+          Buch durch alle Verse; dein Fortschritt bleibt lokal in diesem Browser
+          gespeichert. Freies Tippen bleibt daneben vollständig erhalten.
         </p>
         <p class="about-note">
           Die Rechtschreibung wurde für ScriptureType modernisiert (z. B. daß → dass);

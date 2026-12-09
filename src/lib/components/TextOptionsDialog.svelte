@@ -10,12 +10,7 @@
     type TextPreprocessing,
   } from '$lib/bible/preprocess'
   import { test } from '$lib/engine/session.svelte'
-  import {
-    amountForSettings,
-    filterFromSettings,
-    preprocessingFromSettings,
-    settings,
-  } from '$lib/stores/settings.svelte'
+  import { preprocessingFromSettings, settings } from '$lib/stores/settings.svelte'
 
   let { open = $bindable(false) }: { open: boolean } = $props()
 
@@ -40,13 +35,7 @@
       lowercaseText: draft.lowercase,
       simplifyUmlauts: draft.simplifyUmlauts,
     })
-    const mode = settings.value.mode
-    const amount = amountForSettings(settings.value)
-    void test.start(mode, amount, {
-      filter: filterFromSettings(settings.value),
-      failAccuracy: settings.value.failAccuracy,
-      preprocess: draft,
-    })
+    void test.applyOptions({ preprocess: draft })
     open = false
   }
 </script>
@@ -56,7 +45,9 @@
     <DialogHeader>
       <DialogTitle>Textaufbereitung</DialogTitle>
       <DialogDescription>
-        Bereite die Bibelverse für den Test auf. Änderungen starten einen neuen Abschnitt.
+        {test.storyMode
+          ? 'Bereite den Bibelvers für den Test auf. Änderungen laden den aktuellen Vers neu.'
+          : 'Bereite die Bibelverse für den Test auf. Änderungen starten einen neuen Abschnitt.'}
       </DialogDescription>
     </DialogHeader>
 
@@ -103,8 +94,10 @@
       </div>
 
       <p class="filter-note">
-        Die Aufbereitung verändert den getippten Text, nicht die Versauswahl. Bestleistungen
-        werden weiterhin pro Modus und Testlänge gespeichert.
+        Die Aufbereitung verändert den getippten Text, nicht die Versauswahl.
+        {test.storyMode
+          ? 'Der aktuelle Story-Vers wird mit der neuen Aufbereitung neu geladen.'
+          : 'Bestleistungen werden weiterhin pro Modus und Testlänge gespeichert.'}
       </p>
     </div>
 

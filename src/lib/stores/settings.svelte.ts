@@ -9,9 +9,13 @@ import type { TextPreprocessing } from '$lib/bible/preprocess'
 import { defaultThemeId, migrateThemeId, themes } from '$lib/themes/themes'
 
 export type TestMode = 'time' | 'words' | 'verse'
+export type PlayMode = 'freeplay' | 'story'
 
 export interface Settings {
   theme: string
+  playMode: PlayMode
+  /** Book selected in story mode. */
+  storyBookId: number
   mode: TestMode
   time: number
   words: number
@@ -31,6 +35,8 @@ export const FAIL_ACCURACY_OPTIONS = [0, 80, 85, 90, 95] as const
 
 const defaults: Settings = {
   theme: defaultThemeId,
+  playMode: 'freeplay',
+  storyBookId: 1,
   mode: 'time',
   time: 30,
   words: 25,
@@ -55,6 +61,17 @@ function load(): Settings {
     if (typeof parsed.theme === 'string') {
       const theme = migrateThemeId(parsed.theme)
       if (themes.some((entry) => entry.id === theme)) settings.theme = theme
+    }
+    if (parsed.playMode === 'freeplay' || parsed.playMode === 'story') {
+      settings.playMode = parsed.playMode
+    }
+    if (
+      typeof parsed.storyBookId === 'number' &&
+      Number.isInteger(parsed.storyBookId) &&
+      parsed.storyBookId >= 1 &&
+      parsed.storyBookId <= 66
+    ) {
+      settings.storyBookId = parsed.storyBookId
     }
     if (parsed.mode === 'time' || parsed.mode === 'words' || parsed.mode === 'verse') {
       settings.mode = parsed.mode

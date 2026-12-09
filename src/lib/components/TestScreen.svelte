@@ -3,6 +3,8 @@
   import { Button } from '$lib/components/ui/button'
   import LiveStats from './LiveStats.svelte'
   import Results from './Results.svelte'
+  import StoryComplete from './StoryComplete.svelte'
+  import StoryStrip from './StoryStrip.svelte'
   import TestConfig from './TestConfig.svelte'
   import TypingArea from './TypingArea.svelte'
 
@@ -14,7 +16,9 @@
   const failed = $derived(test.status === 'error')
 </script>
 
-{#if finished && test.result}
+{#if test.storyMode && test.storyContext?.bibleComplete}
+  <StoryComplete />
+{:else if finished && test.result}
   <Results />
 {:else if failed}
   <div class="test-error">
@@ -32,6 +36,10 @@
     {/if}
   </div>
 
+  {#if test.storyMode && test.storyContext}
+    <StoryStrip context={test.storyContext} />
+  {/if}
+
   <div class="verse-line">
     <div class="verse-ref-row">
       <span class="verse-ornament" aria-hidden="true"></span>
@@ -43,7 +51,9 @@
       <span class="verse-ornament" aria-hidden="true"></span>
     </div>
     <div class="verse-meta">
-      {#if test.filterActive}
+      {#if test.storyMode}
+        <span class="verse-story">Story</span>
+      {:else if test.filterActive}
         <span class="verse-filter" title={test.filterDescription}>{test.filterSummary}</span>
       {/if}
       {#if test.failAccuracy > 0}
@@ -61,7 +71,12 @@
   <TypingArea />
 
   <div class="shortcut-hint">
-    <kbd>Tab</kbd>
-    <span>neuer Abschnitt</span>
+    {#if test.storyMode}
+      <kbd>Tab</kbd>
+      <span>nach dem Vers weiter</span>
+    {:else}
+      <kbd>Tab</kbd>
+      <span>neuer Abschnitt</span>
+    {/if}
   </div>
 {/if}

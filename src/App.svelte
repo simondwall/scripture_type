@@ -24,11 +24,25 @@
   })
 
   onMount(() => {
-    void test.start(settings.value.mode, amount, {
-      filter: filterFromSettings(settings.value),
-      failAccuracy: settings.value.failAccuracy,
-      preprocess: preprocessingFromSettings(settings.value),
-    })
+    if (settings.value.playMode === 'story') {
+      void test.startStory(settings.value.storyBookId, {
+        failAccuracy: settings.value.failAccuracy,
+        preprocess: preprocessingFromSettings(settings.value),
+      })
+    } else {
+      void test.start(settings.value.mode, amount, {
+        filter: filterFromSettings(settings.value),
+        failAccuracy: settings.value.failAccuracy,
+        preprocess: preprocessingFromSettings(settings.value),
+      })
+    }
+  })
+
+  // Keep the persisted book in sync when story mode advances to the next book.
+  $effect(() => {
+    if (test.storyMode && test.storyBookId !== settings.value.storyBookId) {
+      settings.set({ storyBookId: test.storyBookId })
+    }
   })
 
   $effect(() => {
@@ -47,6 +61,7 @@
       return
     }
     if (themeOpen || aboutOpen) return
+    if (document.querySelector('[data-slot="dialog-content"][data-state="open"]')) return
 
     const active = document.activeElement
     const typingInput = active instanceof HTMLInputElement && active.classList.contains('typing-input')
@@ -56,6 +71,19 @@
       test.status === 'finished' ||
       test.status === 'failed'
     if (!typingContext) return
+
+    if (test.storyMode) {
+      event.preventDefault()
+      if (test.status === 'finished' || test.status === 'failed') {
+        const story = test.result?.story
+        if (story && (story.counted || story.alreadyCompleted)) {
+          void test.nextStoryVerse()
+        } else {
+          test.retrySame()
+        }
+      }
+      return
+    }
 
     event.preventDefault()
     if (test.status !== 'loading') void test.restart()

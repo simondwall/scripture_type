@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPassage } from './api'
+import { buildPassage, buildVersePassage } from './api'
 import type { BibleIndex, BookData, VerseRef } from './types'
 
 const shortText = 'Eins, zwei: drei vier fünf!'
@@ -231,5 +231,44 @@ describe('buildPassage', () => {
   it('produces enough text for a normal time test', async () => {
     const passage = await buildPassage(index, { kind: 'time', seconds: 15 }, load)
     expect(passage.words.length).toBeGreaterThanOrEqual(400)
+  })
+})
+
+describe('buildVersePassage', () => {
+  it('builds exactly one requested verse', () => {
+    const passage = buildVersePassage(data[1], { bookId: 1, chapter: 1, verse: 1 })
+    expect(passage.start).toEqual({ bookId: 1, chapter: 1, verse: 1 })
+    expect(passage.end).toEqual(passage.start)
+    expect(passage.words.map((word) => word.text)).toEqual([
+      'Eins,',
+      'zwei:',
+      'drei',
+      'vier',
+      'fünf!',
+    ])
+  })
+
+  it('applies preprocessing to the verse', () => {
+    const passage = buildVersePassage(
+      data[1],
+      { bookId: 1, chapter: 1, verse: 1 },
+      { stripPunctuation: true, lowercase: true, simplifyUmlauts: false },
+    )
+    expect(passage.words.map((word) => word.text)).toEqual([
+      'eins',
+      'zwei',
+      'drei',
+      'vier',
+      'fünf',
+    ])
+  })
+
+  it('rejects empty and mismatched verses', () => {
+    expect(() =>
+      buildVersePassage({ id: 1, chapters: [['']] }, { bookId: 1, chapter: 1, verse: 1 }),
+    ).toThrow('Der Bibeltext ist leer.')
+    expect(() =>
+      buildVersePassage(data[1], { bookId: 2, chapter: 1, verse: 1 }),
+    ).toThrow('Der Vers gehört nicht zu diesem Buch.')
   })
 })

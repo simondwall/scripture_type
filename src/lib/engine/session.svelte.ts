@@ -1,4 +1,4 @@
-import { buildPassage, loadIndex, prefetchRandomBook } from '$lib/bible/api'
+import { buildPassage, buildVersePassage, loadBook, loadIndex, prefetchRandomBook } from '$lib/bible/api'
 import {
   DEFAULT_FILTER,
   compactFilterLabel,
@@ -14,20 +14,24 @@ import {
   type TextPreprocessing,
 } from '$lib/bible/preprocess'
 import { formatRange, refKey } from '$lib/bible/refs'
-import type { BibleIndex, PassageWord } from '$lib/bible/types'
+import { verseAt } from '$lib/bible/story'
+import type { BibleIndex, PassageWord, VerseRef } from '$lib/bible/types'
 import { pbs, type PersonalBest } from '$lib/stores/pbs.svelte'
+import { story } from '$lib/stores/story.svelte'
 import type { TestMode } from '$lib/stores/settings.svelte'
 import { backspaceEdit, deleteWordEdit } from './editing'
 import {
   EXTRA_CHAR_LIMIT,
   accuracyFailReached,
   accuracyFromAttempts,
+  allWordsCorrect,
   consistencyFromSnapshots,
   countCharacters,
   wpmFromChars,
   type Attempt,
   type CharCounts,
   type Result,
+  type StoryResultInfo,
   type Snapshot,
 } from './metrics'
 
@@ -43,6 +47,17 @@ export interface SessionStartOptions {
   filter?: VerseFilter
   failAccuracy?: number
   preprocess?: TextPreprocessing
+}
+
+export interface StoryContext {
+  bookId: number
+  bookName: string
+  /** Verses completed before the verse currently being typed. */
+  bookCompleted: number
+  bookVerses: number
+  overallCompleted: number
+  overallVerses: number
+  bibleComplete: boolean
 }
 
 class TypingSession {
@@ -63,6 +78,11 @@ class TypingSession {
   failAccuracy = $state(0)
   preprocess = $state<TextPreprocessing>({ ...DEFAULT_PREPROCESSING })
 
+  storyMode = $state(false)
+  storyBookId = $state(1)
+  storyRef = $state<VerseRef | null>(null)
+  storyContext = $state<StoryContext | null>(null)
+
   index = $state<BibleIndex | null>(null)
 
   #startedAt = 0
@@ -72,6 +92,7 @@ class TypingSession {
   #lastSecond = 0
   #previousRawChars = 0
   #lastStartKey = ''
+  #storyRefCompleted = false
   #token = 0
 
   get currentWord(): PassageWord | undefined {
@@ -140,26 +161,16 @@ class TypingSession {
     options: SessionStartOptions = {},
   ): Promise<void> {
     const token = ++this.#token
-    this.#stopTimer()
+    this.#resetSession()
+    this.storyMode = false
+    this.storyRef = null
+    this.storyContext = null
+    this.#storyRefCompleted = false
     this.mode = mode
     this.amount = amount
     this.filter = { ...(options.filter ?? this.filter) }
     this.failAccuracy = options.failAccuracy ?? this.failAccuracy
     this.preprocess = { ...(options.preprocess ?? this.preprocess) }
-    this.status = 'loading'
-    this.error = ''
-    this.result = null
-    this.pbInfo = null
-    this.words = []
-    this.typed = []
-    this.activeIndex = 0
-    this.elapsedMs = 0
-    this.snapshots = []
-    this.#attempts = []
-    this.#attemptCursor = 0
-    this.#lastSecond = 0
-    this.#previousRawChars = 0
-    this.#startedAt = 0
 
     try {
       this.index ??= await loadIndex()
@@ -199,13 +210,166 @@ class TypingSession {
       prefetchRandomBook(this.index, this.filter)
     } catch (error) {
       if (token !== this.#token) return
-      this.status = 'error'
-      this.error = error instanceof Error ? error.message : 'Der Bibeltext konnte nicht geladen werden.'
+      this.#setError(error)
     }
   }
 
+  /** Starts (or resumes) the next uncompleted verse of a book. */
+  async startStory(bookId: number, options: SessionStartOptions = {}): Promise<void> {
+    const token = ++this.#token
+    const requested = Math.min(66, Math.max(1, Math.trunc(bookId)))
+    this.#resetSession()
+    this.storyMode = true
+    this.mode = 'verse'
+    this.amount = 1
+    this.filter = { ...DEFAULT_FILTER }
+    this.failAccuracy = options.failAccuracy ?? this.failAccuracy
+    this.preprocess = { ...(options.preprocess ?? this.preprocess) }
+    this.storyBookId = requested
+    this.storyRef = null
+    this.storyContext = null
+    this.#storyRefCompleted = false
+
+    try {
+      this.index ??= await loadIndex()
+      if (token !== this.#token) return
+
+      const targetId = this.#nextStoryBook(requested)
+
+      if (targetId === null) {
+        this.storyBookId = requested
+        this.storyContext = this.#buildStoryContext(requested, true)
+        this.status = 'ready'
+        this.generation++
+        return
+      }
+
+      const book = await loadBook(targetId)
+      if (token !== this.#token) return
+
+      const completed = story.completed(targetId)
+      const ref = verseAt(book, completed)
+      if (!ref) throw new Error('Der Story-Fortschritt passt nicht zum Bibeltext.')
+
+      const passage = buildVersePassage(book, ref, this.preprocess)
+      this.storyBookId = targetId
+      this.storyRef = ref
+      this.words = passage.words
+      this.typed = passage.words.map(() => '')
+      this.activeIndex = 0
+      this.storyContext = this.#buildStoryContext(targetId, false)
+      this.status = 'ready'
+      this.generation++
+    } catch (error) {
+      if (token !== this.#token) return
+      this.#setError(error)
+    }
+  }
+
+  /** Advances to the next uncompleted story verse, or the next book. */
+  nextStoryVerse(): Promise<void> {
+    if (!this.storyMode) return this.restart()
+    return this.startStory(this.storyBookId)
+  }
+
+  /**
+   * Applies new text/abort options. Freeplay starts a new passage; story mode
+   * rebuilds the exact verse that is currently on screen.
+   */
+  applyOptions(options: SessionStartOptions = {}): Promise<void> {
+    if (this.storyMode) {
+      if (this.storyRef) return this.#startStoryAt(this.storyRef, options)
+      return Promise.resolve()
+    }
+    return this.start(this.mode, this.amount, options)
+  }
+
   restart(): Promise<void> {
+    if (this.storyMode) return this.startStory(this.storyBookId)
     return this.start(this.mode, this.amount)
+  }
+
+  #startStoryAt(ref: VerseRef, options: SessionStartOptions = {}): Promise<void> {
+    const token = ++this.#token
+    const alreadyCompleted = this.#storyRefCompleted
+    this.#resetSession()
+    this.storyMode = true
+    this.mode = 'verse'
+    this.amount = 1
+    this.filter = { ...DEFAULT_FILTER }
+    this.failAccuracy = options.failAccuracy ?? this.failAccuracy
+    this.preprocess = { ...(options.preprocess ?? this.preprocess) }
+    this.storyRef = ref
+    this.#storyRefCompleted = alreadyCompleted
+    this.storyContext = null
+
+    return (async () => {
+      try {
+        this.index ??= await loadIndex()
+        if (token !== this.#token) return
+        const book = await loadBook(ref.bookId)
+        if (token !== this.#token) return
+
+        const passage = buildVersePassage(book, ref, this.preprocess)
+        this.storyBookId = ref.bookId
+        this.words = passage.words
+        this.typed = passage.words.map(() => '')
+        this.activeIndex = 0
+        this.storyContext = this.#buildStoryContext(ref.bookId, false)
+        this.status = 'ready'
+        this.generation++
+      } catch (error) {
+        if (token !== this.#token) return
+        this.#setError(error)
+      }
+    })()
+  }
+
+  #nextStoryBook(fromId: number): number | null {
+    if (!this.index) return null
+    const total = this.index.books.length
+    for (let offset = 0; offset < total; offset++) {
+      const id = ((fromId - 1 + offset) % total) + 1
+      const meta = this.index.books[id - 1]
+      if (meta && story.completed(id) < meta.verses) return id
+    }
+    return null
+  }
+
+  #buildStoryContext(bookId: number, bibleComplete: boolean): StoryContext {
+    const meta = this.index?.books[bookId - 1]
+    return {
+      bookId,
+      bookName: meta?.name ?? '',
+      bookCompleted: story.completed(bookId),
+      bookVerses: meta?.verses ?? 0,
+      overallCompleted: story.totalCompleted(),
+      overallVerses: this.index?.totals.verses ?? 0,
+      bibleComplete,
+    }
+  }
+
+  #resetSession(): void {
+    this.#stopTimer()
+    this.status = 'loading'
+    this.error = ''
+    this.result = null
+    this.pbInfo = null
+    this.words = []
+    this.typed = []
+    this.activeIndex = 0
+    this.elapsedMs = 0
+    this.snapshots = []
+    this.#attempts = []
+    this.#attemptCursor = 0
+    this.#lastSecond = 0
+    this.#previousRawChars = 0
+    this.#startedAt = 0
+  }
+
+  #setError(error: unknown): void {
+    this.status = 'error'
+    this.error = error instanceof Error ? error.message : 'Der Bibeltext konnte nicht geladen werden.'
   }
 
   /** Repeats the current passage without loading new verses. */
@@ -224,6 +388,9 @@ class TypingSession {
     this.#previousRawChars = 0
     this.#startedAt = 0
     this.status = 'ready'
+    if (this.storyMode) {
+      this.storyContext = this.#buildStoryContext(this.storyBookId, false)
+    }
     this.generation++
   }
 
@@ -403,6 +570,46 @@ class TypingSession {
       })
     }
 
+    const finalCorrect = allWordsCorrect(this.words, this.typed)
+    let storyResult: StoryResultInfo | undefined
+    if (this.storyMode && this.index) {
+      const meta = this.index.books[this.storyBookId - 1]
+      if (meta) {
+        const alreadyCompleted = this.#storyRefCompleted
+        const counted =
+          !failed &&
+          finalCorrect &&
+          !alreadyCompleted &&
+          story.completed(this.storyBookId) < meta.verses
+
+        if (counted) {
+          story.complete(this.storyBookId)
+          this.#storyRefCompleted = true
+        }
+
+        const bookCompleted = story.completed(this.storyBookId)
+        const bookFinished = bookCompleted >= meta.verses
+        const overallCompleted = story.totalCompleted()
+        const bibleFinished = overallCompleted >= this.index.totals.verses
+        const nextBookId = bookFinished ? this.#nextStoryBook(this.storyBookId) : null
+
+        storyResult = {
+          bookId: this.storyBookId,
+          bookName: meta.name,
+          bookCompleted,
+          bookVerses: meta.verses,
+          overallCompleted,
+          overallVerses: this.index.totals.verses,
+          counted,
+          alreadyCompleted,
+          bookFinished,
+          bibleFinished,
+          nextBookId,
+          nextBookName: nextBookId ? (this.index.books[nextBookId - 1]?.name ?? null) : null,
+        }
+      }
+    }
+
     const result: Result = {
       wpm,
       raw,
@@ -419,10 +626,11 @@ class TypingSession {
       finishedAt: new Date().toISOString(),
       failed,
       failureReason,
+      story: storyResult,
     }
 
     this.result = result
-    if (failed) {
+    if (failed || this.storyMode) {
       this.pbInfo = null
     } else {
       const submitted = pbs.submit(this.mode, this.amount, result)

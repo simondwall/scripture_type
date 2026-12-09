@@ -6,8 +6,6 @@
   import { test } from '$lib/engine/session.svelte'
   import {
     FAIL_ACCURACY_OPTIONS,
-    amountForSettings,
-    filterFromSettings,
     preprocessingFromSettings,
     settings,
   } from '$lib/stores/settings.svelte'
@@ -35,10 +33,7 @@
 
   function apply() {
     settings.set({ failAccuracy: threshold })
-    const mode = settings.value.mode
-    const amount = amountForSettings(settings.value)
-    void test.start(mode, amount, {
-      filter: filterFromSettings(settings.value),
+    void test.applyOptions({
       failAccuracy: threshold,
       preprocess: preprocessingFromSettings(settings.value),
     })
@@ -51,7 +46,9 @@
     <DialogHeader>
       <DialogTitle>Abbruchbedingung</DialogTitle>
       <DialogDescription>
-        Beende einen Test automatisch, sobald deine Genauigkeit zu stark fällt.
+        {test.storyMode
+          ? 'Beende einen Story-Vers automatisch, sobald deine Genauigkeit zu stark fällt.'
+          : 'Beende einen Test automatisch, sobald deine Genauigkeit zu stark fällt.'}
       </DialogDescription>
     </DialogHeader>
 
@@ -84,8 +81,10 @@
 
       <p class="filter-note">
         Geprüft wird ab {MIN_ACCURACY_FAIL_ATTEMPTS} Anschlägen, damit ein einzelner
-        Tippfehler am Anfang nicht sofort abbricht. Abgebrochene Tests werden nicht
-        als Bestleistung gespeichert.
+        Tippfehler am Anfang nicht sofort abbricht.
+        {test.storyMode
+          ? 'Abgebrochene Verse werden nicht gezählt.'
+          : 'Abgebrochene Tests werden nicht als Bestleistung gespeichert.'}
       </p>
     </div>
 

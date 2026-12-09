@@ -253,6 +253,30 @@ export async function buildPassage(
   }
 }
 
+/** Builds a passage from one exact, already loaded verse. */
+export function buildVersePassage(
+  book: BookData,
+  ref: VerseRef,
+  preprocess: TextPreprocessing = DEFAULT_PREPROCESSING,
+): Passage {
+  if (book.id !== ref.bookId) {
+    throw new Error('Der Vers gehört nicht zu diesem Buch.')
+  }
+  const verseText = book.chapters[ref.chapter - 1]?.[ref.verse - 1]
+  if (!verseText) throw new Error('Der Bibeltext ist leer.')
+
+  const tokens = isPreprocessingActive(preprocess)
+    ? preprocessTokens(verseText, preprocess)
+    : wordsOf(verseText)
+  if (!tokens.length) throw new Error('Der Bibeltext ist leer.')
+
+  return {
+    words: tokens.map((token) => ({ text: token, ref: { ...ref } })),
+    start: { ...ref },
+    end: { ...ref },
+  }
+}
+
 /** Warms the cache with a random book so the next passage feels instant. */
 export function prefetchRandomBook(index: BibleIndex, filter?: VerseFilter): void {
   const books = booksInScope(index, filter?.scope ?? 'all').filter(
