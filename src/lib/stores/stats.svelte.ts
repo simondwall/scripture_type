@@ -14,6 +14,11 @@ export interface StatsState {
   profiles: Record<StatsProfileId, StatsProfileData>
 }
 
+export interface StatsRecordInput extends AggregateInput {
+  wpm?: number
+  failed?: boolean
+}
+
 const STORAGE_KEY = 'scripturetype:stats:v1'
 const MAX_ENTRIES = 25_000
 
@@ -112,6 +117,17 @@ function sanitizeCounts(raw: unknown): Record<string, number> {
   return result
 }
 
+function sanitizeRecentWpm(raw: unknown): number[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter(
+      (value): value is number =>
+        typeof value === 'number' && Number.isFinite(value) && value >= 0,
+    )
+    .map((value) => Math.round(value * 10) / 10)
+    .slice(-10)
+}
+
 function sanitizeProfile(raw: unknown): StatsProfileData {
   const empty = createEmptyProfile()
   if (!raw || typeof raw !== 'object') return empty
@@ -122,6 +138,7 @@ function sanitizeProfile(raw: unknown): StatsProfileData {
     keystrokes: nonNegativeInt(value.keystrokes) ?? 0,
     errors: nonNegativeInt(value.errors) ?? 0,
     typingTimeMs: nonNegativeNumber(value.typingTimeMs) ?? 0,
+    recentWpm: sanitizeRecentWpm(value.recentWpm),
     keys: sanitizeBuckets(value.keys),
     bigrams: sanitizeBuckets(value.bigrams),
     shifts: sanitizeBuckets(value.shifts),
@@ -164,15 +181,25 @@ class StatsStore {
     return this.value.profiles[id]
   }
 
-  record(id: StatsProfileId, input: AggregateInput): void {
+  record(id: StatsProfileId, input: StatsRecordInput): void {
     const delta = aggregateAttempts(input)
     if (delta.tests === 0) return
+
+    const current = this.value.profiles[id]
+    const merged = mergeDelta(current, delta)
+    const recentWpm =
+      input.wpm !== undefined &&
+      Number.isFinite(input.wpm) &&
+      input.wpm > 0 &&
+      !input.failed
+        ? [...current.recentWpm, Math.round(input.wpm * 10) / 10].slice(-10)
+        : current.recentWpm
 
     this.value = {
       ...this.value,
       profiles: {
         ...this.value.profiles,
-        [id]: mergeDelta(this.value.profiles[id], delta),
+        [id]: { ...merged, recentWpm },
       },
     }
     this.persist()

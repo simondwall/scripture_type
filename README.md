@@ -12,7 +12,8 @@ Tailwind CSS und shadcn-svelte. Läuft vollständig statisch auf GitHub Pages.
   Fortschritt pro Buch und für die ganze Bibel; freies Tippen bleibt daneben
   vollständig erhalten
 - **Statistik**: Fehlerquote und Anschlagzeit pro Taste, Buchstabenpaar,
-  Umschalt-Kombination und Wort – getrennt für freies Tippen und Story
+  Umschalt-Kombination und Wort sowie Ø WPM der letzten 10 gewerteten Tests –
+  getrennt für freies Tippen und Story
 - **Versfilter**: ganze Bibel, Altes/Neues Testament oder ein einzelnes Buch;
   zusätzlich nach Verslänge (kurz 1–17, mittel 18–29, lang 30+ Wörter)
 - **Abbruchbedingung**: Test endet automatisch, wenn die Genauigkeit unter

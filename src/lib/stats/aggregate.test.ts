@@ -238,6 +238,7 @@ describe('mergeDelta', () => {
       keystrokes: 3,
       errors: 0,
       typingTimeMs: 200,
+      recentWpm: [60],
       keys: { A: bucket(1, 0) },
       bigrams: {},
       shifts: {},
@@ -251,6 +252,7 @@ describe('mergeDelta', () => {
     expect(merged.keys.A.attempts).toBe(2)
     expect(merged.keys.B.attempts).toBe(1)
     expect(merged.words.ab.attempts).toBe(1)
+    expect(merged.recentWpm).toEqual([60])
     expect(merged.updatedAt).not.toBe('')
   })
 })

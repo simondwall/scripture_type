@@ -649,6 +649,8 @@ class TypingSession {
         words: this.words,
         typed: this.typed,
         durationMs,
+        wpm,
+        failed,
       })
     } catch {
       // Statistics must never break a finished test.

@@ -85,4 +85,26 @@ describe('stats store', () => {
     stats.record('freeplay', { attempts: [], words: [], typed: [], durationMs: 1000 })
     expect(stats.profile('freeplay').tests).toBe(0)
   })
+
+  it('keeps the last ten successful WPM values per profile', () => {
+    for (let index = 1; index <= 11; index++) {
+      stats.record('freeplay', { ...input, wpm: index * 10 })
+    }
+
+    expect(stats.profile('freeplay').recentWpm).toEqual([
+      20, 30, 40, 50, 60, 70, 80, 90, 100, 110,
+    ])
+    expect(stats.profile('story').recentWpm).toEqual([])
+
+    stats.record('story', { ...input, wpm: 55 })
+    expect(stats.profile('story').recentWpm).toEqual([55])
+  })
+
+  it('does not add failed or empty tests to the recent average', () => {
+    stats.record('freeplay', { ...input, wpm: 60 })
+    stats.record('freeplay', { ...input, wpm: 30, failed: true })
+    stats.record('freeplay', { ...input, wpm: 0 })
+
+    expect(stats.profile('freeplay').recentWpm).toEqual([60])
+  })
 })

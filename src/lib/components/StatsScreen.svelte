@@ -41,6 +41,15 @@
   const accuracy = $derived(
     data.keystrokes > 0 ? ((data.keystrokes - data.errors) / data.keystrokes) * 100 : 0,
   )
+  const recentCount = $derived(data.recentWpm.length)
+  const recentAverage = $derived(
+    recentCount
+      ? data.recentWpm.reduce((sum, value) => sum + value, 0) / recentCount
+      : 0,
+  )
+  const recentLabel = $derived(
+    recentCount ? `Ø WPM · letzte ${recentCount}` : 'Ø WPM',
+  )
   const profileLabel = $derived(
     profile === 'freeplay' ? 'Freies Tippen' : 'Story',
   )
@@ -179,6 +188,13 @@
     <div class="stats-summary-item">
       <span>Genauigkeit</span>
       <strong>{nf.format(accuracy)}<small>%</small></strong>
+    </div>
+    <div
+      class="stats-summary-item"
+      title="Durchschnitt der letzten gewerteten Tests dieses Profils"
+    >
+      <span>{recentLabel}</span>
+      <strong>{recentCount ? nf.format(recentAverage) : '–'}</strong>
     </div>
     <div class="stats-summary-item">
       <span>Einheiten</span>

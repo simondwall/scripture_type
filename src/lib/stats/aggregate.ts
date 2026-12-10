@@ -23,6 +23,8 @@ export interface StatsProfileData {
   keystrokes: number
   errors: number
   typingTimeMs: number
+  /** WPM of the last successfully finished tests, oldest first. */
+  recentWpm: number[]
   keys: Record<string, StatBucket>
   bigrams: Record<string, StatBucket>
   shifts: Record<string, StatBucket>
@@ -82,6 +84,7 @@ export function createEmptyProfile(): StatsProfileData {
     keystrokes: 0,
     errors: 0,
     typingTimeMs: 0,
+    recentWpm: [],
     keys: {},
     bigrams: {},
     shifts: {},
@@ -313,6 +316,7 @@ export function mergeDelta(profile: StatsProfileData, delta: StatsDelta): StatsP
     keystrokes: profile.keystrokes + delta.keystrokes,
     errors: profile.errors + delta.errors,
     typingTimeMs: profile.typingTimeMs + delta.typingTimeMs,
+    recentWpm: profile.recentWpm,
     keys: mergeBuckets(profile.keys, delta.keys),
     bigrams: mergeBuckets(profile.bigrams, delta.bigrams),
     shifts: mergeBuckets(profile.shifts, delta.shifts),
