@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CaseSensitive, SlidersHorizontal, TriangleAlert } from '@lucide/svelte'
+  import { CaseSensitive, Map, SlidersHorizontal, TriangleAlert } from '@lucide/svelte'
   import { ToggleGroup, ToggleGroupItem } from '$lib/components/ui/toggle-group'
   import { Separator } from '$lib/components/ui/separator'
   import { test } from '$lib/engine/session.svelte'
@@ -8,7 +8,9 @@
   import { story } from '$lib/stores/story.svelte'
   import FailDialog from './FailDialog.svelte'
   import FilterDialog from './FilterDialog.svelte'
+  import OptionsMenu from './OptionsMenu.svelte'
   import StoryConfig from './StoryConfig.svelte'
+  import StoryOverview from './StoryOverview.svelte'
   import TextOptionsDialog from './TextOptionsDialog.svelte'
   import {
     amountForSettings,
@@ -23,6 +25,7 @@
   let filterOpen = $state(false)
   let failOpen = $state(false)
   let textOpen = $state(false)
+  let overviewOpen = $state(false)
 
   const amount = $derived(amountForSettings(settings.value))
   const pb = $derived(pbs.get(settings.value.mode, amount))
@@ -33,6 +36,45 @@
   const overallPercent = $derived(
     overallTotal ? Math.min(100, (overallCompleted / overallTotal) * 100) : 0,
   )
+
+  const menuItems = $derived([
+    ...(settings.value.playMode === 'freeplay'
+      ? [
+          {
+            id: 'filter',
+            label: 'Filter',
+            value: test.filterActive ? test.filterSummary : 'Alle Verse',
+            icon: SlidersHorizontal,
+            active: test.filterActive,
+          },
+        ]
+      : []),
+    {
+      id: 'text',
+      label: 'Text',
+      value: test.preprocessActive ? test.preprocessSummary : 'Originaltext',
+      icon: CaseSensitive,
+      active: test.preprocessActive,
+    },
+    {
+      id: 'fail',
+      label: 'Abbruch',
+      value: settings.value.failAccuracy > 0 ? `${settings.value.failAccuracy} %` : 'Aus',
+      icon: TriangleAlert,
+      active: settings.value.failAccuracy > 0,
+    },
+    ...(settings.value.playMode === 'story'
+      ? [
+          {
+            id: 'overview',
+            label: 'Fortschritt & Bücher',
+            value: `${nf.format(overallPercent)} %`,
+            icon: Map,
+            active: false,
+          },
+        ]
+      : []),
+  ])
 
   function setPlayMode(value: string) {
     if (value !== 'freeplay' && value !== 'story') return
@@ -77,9 +119,16 @@
       preprocess: preprocessingFromSettings(settings.value),
     })
   }
+
+  function handleOption(id: string) {
+    if (id === 'filter') filterOpen = true
+    else if (id === 'text') textOpen = true
+    else if (id === 'fail') failOpen = true
+    else if (id === 'overview') overviewOpen = true
+  }
 </script>
 
-<div class="test-config" class:story-active={settings.value.playMode === 'story'}>
+<div class="test-config">
   <div class="test-config-main">
     <ToggleGroup
       type="single"
@@ -111,8 +160,6 @@
         <ToggleGroupItem value="verse">Vers</ToggleGroupItem>
       </ToggleGroup>
 
-      <Separator orientation="vertical" class="config-separator" />
-
       {#if settings.value.mode === 'verse'}
         <span class="mode-note">Ein vollständiger Vers</span>
       {:else}
@@ -131,74 +178,28 @@
           {/each}
         </ToggleGroup>
       {/if}
-
-      <Separator orientation="vertical" class="config-separator" />
-
-      <button
-        type="button"
-        class="filter-trigger"
-        class:active={test.filterActive}
-        onclick={() => (filterOpen = true)}
-        title={test.filterActive ? test.filterDescription : 'Verse filtern'}
-        aria-label={test.filterActive ? `Filter: ${test.filterDescription}` : 'Verse filtern'}
-      >
-        <SlidersHorizontal size={14} strokeWidth={1.9} />
-        <span class="filter-trigger-text">
-          {test.filterActive ? test.filterSummary : 'Filter'}
-        </span>
-      </button>
-
-      <button
-        type="button"
-        class="filter-trigger text-options"
-        class:active={test.preprocessActive}
-        onclick={() => (textOpen = true)}
-        title={test.preprocessActive ? test.preprocessDescription : 'Textaufbereitung'}
-        aria-label={test.preprocessActive
-          ? `Textaufbereitung: ${test.preprocessDescription}`
-          : 'Textaufbereitung'}
-      >
-        <CaseSensitive size={14} strokeWidth={1.9} />
-        <span class="filter-trigger-text">
-          {test.preprocessActive ? test.preprocessSummary : 'Text'}
-        </span>
-      </button>
-
-      <button
-        type="button"
-        class="filter-trigger fail"
-        class:active={settings.value.failAccuracy > 0}
-        onclick={() => (failOpen = true)}
-        title={settings.value.failAccuracy > 0
-          ? `Abbruch bei Genauigkeit unter ${settings.value.failAccuracy} %`
-          : 'Abbruchbedingung festlegen'}
-        aria-label={settings.value.failAccuracy > 0
-          ? `Abbruch bei Genauigkeit unter ${settings.value.failAccuracy} %`
-          : 'Abbruchbedingung festlegen'}
-      >
-        <TriangleAlert size={14} strokeWidth={1.9} />
-        <span class="filter-trigger-text">
-          {settings.value.failAccuracy > 0 ? `${settings.value.failAccuracy} %` : 'Abbruch'}
-        </span>
-      </button>
     {/if}
   </div>
 
-  <div class="test-config-pb">
-    {#if settings.value.playMode === 'story'}
-      <span class="pb-label">Bibel-Fortschritt</span>
-      <span class="pb-value">{nf.format(overallPercent)} %</span>
-    {:else if pb}
-      <span class="pb-label">Bestleistung</span>
-      <span class="pb-value">{round(pb.wpm)} WPM</span>
-    {:else}
-      <span class="pb-label">Noch keine Bestleistung</span>
+  <div class="test-config-actions">
+    {#if settings.value.playMode === 'freeplay'}
+      <div class="test-config-pb">
+        {#if pb}
+          <span class="pb-label">Bestleistung</span>
+          <span class="pb-value">{round(pb.wpm)} WPM</span>
+        {:else}
+          <span class="pb-label">Noch keine Bestleistung</span>
+        {/if}
+      </div>
     {/if}
+    <OptionsMenu items={menuItems} onSelect={handleOption} />
   </div>
 </div>
 
-<FilterDialog bind:open={filterOpen} />
 {#if settings.value.playMode === 'freeplay'}
-  <TextOptionsDialog bind:open={textOpen} />
-  <FailDialog bind:open={failOpen} />
+  <FilterDialog bind:open={filterOpen} />
+{:else}
+  <StoryOverview bind:open={overviewOpen} />
 {/if}
+<TextOptionsDialog bind:open={textOpen} />
+<FailDialog bind:open={failOpen} />

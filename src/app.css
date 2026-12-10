@@ -352,9 +352,9 @@ input {
 	width: 100%;
 	max-width: 860px;
 	margin: 0 auto;
-	padding: 0.32rem 0.55rem 0.32rem 0.7rem;
+	padding: 0.38rem 0.55rem;
 	border: 1px solid color-mix(in srgb, var(--typing-sub) 20%, var(--typing-sub-alt));
-	border-radius: 999px;
+	border-radius: 0.9rem;
 	background: color-mix(in srgb, var(--typing-bg) 58%, var(--typing-sub-alt));
 	box-shadow: inset 0 1px 0 color-mix(in srgb, var(--typing-text) 4%, transparent);
 }
@@ -365,6 +365,15 @@ input {
 	align-items: center;
 	gap: 0.35rem 0.55rem;
 	min-width: 0;
+}
+
+.test-config-actions {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.6rem;
+	margin-left: auto;
 }
 
 .filter-trigger {
@@ -410,6 +419,84 @@ input {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+.options-wrap {
+	position: relative;
+	display: flex;
+}
+
+.options-trigger {
+	position: relative;
+}
+
+.options-dot {
+	width: 0.35rem;
+	height: 0.35rem;
+	border-radius: 999px;
+	background: var(--typing-main);
+}
+
+.options-menu {
+	position: absolute;
+	top: calc(100% + 0.45rem);
+	right: 0;
+	z-index: 50;
+	min-width: 16rem;
+	max-width: min(20rem, calc(100vw - 2rem));
+	padding: 0.35rem;
+	border: 1px solid color-mix(in srgb, var(--typing-sub) 24%, var(--typing-sub-alt));
+	border-radius: 0.65rem;
+	background: var(--typing-bg);
+	box-shadow:
+		0 14px 34px color-mix(in srgb, #000 30%, transparent),
+		inset 0 1px 0 color-mix(in srgb, var(--typing-text) 4%, transparent);
+}
+
+.options-item {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0.55rem;
+	width: 100%;
+	padding: 0.48rem 0.55rem;
+	border: 0;
+	border-radius: 0.42rem;
+	color: var(--typing-text);
+	background: transparent;
+	text-align: left;
+	cursor: pointer;
+	transition: color 120ms ease, background-color 120ms ease;
+}
+
+.options-item:hover,
+.options-item:focus-visible {
+	background: color-mix(in srgb, var(--typing-sub-alt) 65%, transparent);
+}
+
+.options-item.active {
+	color: var(--typing-main);
+}
+
+.options-item-label {
+	overflow: hidden;
+	font-size: 0.8rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.options-item-value {
+	max-width: 9rem;
+	overflow: hidden;
+	color: var(--typing-sub);
+	font-family: var(--font-mono);
+	font-size: 0.62rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.options-item.active .options-item-value {
+	color: color-mix(in srgb, var(--typing-main) 75%, var(--typing-sub));
 }
 
 .config-group {
@@ -1869,20 +1956,26 @@ kbd {
 
 .play-mode-group {
 	gap: 0.05rem;
+	padding: 0.12rem;
+	border-radius: 0.55rem;
+	background: color-mix(in srgb, var(--typing-bg) 68%, var(--typing-sub-alt));
+	box-shadow: inset 0 1px 3px color-mix(in srgb, #000 14%, transparent);
+}
+
+.play-mode-group [data-slot='toggle-group-item'] {
+	height: 1.7rem;
+}
+
+.play-mode-group [data-slot='toggle-group-item'][data-state='on'] {
+	background: color-mix(in srgb, var(--typing-main) 16%, var(--typing-sub-alt));
 }
 
 .story-config {
 	display: flex;
-	flex: 1 1 24rem;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.45rem 0.65rem;
 	min-width: 0;
-}
-
-.test-config.story-active {
-	max-width: 980px;
-	border-radius: 1.15rem;
 }
 
 .story-book-picker {
@@ -1898,29 +1991,6 @@ kbd {
 	height: 1.95rem;
 	padding: 0 1.7rem 0 0.5rem;
 	font-size: 0.78rem;
-}
-
-.story-config-progress {
-	display: flex;
-	flex-direction: column;
-	gap: 0.22rem;
-	min-width: 8.5rem;
-	max-width: 13rem;
-}
-
-.story-config-progress-head {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 0.5rem;
-}
-
-.story-config-name {
-	overflow: hidden;
-	color: var(--typing-sub);
-	font-size: 0.68rem;
-	text-overflow: ellipsis;
-	white-space: nowrap;
 }
 
 .story-count {
@@ -2252,11 +2322,6 @@ kbd {
 		width: 100%;
 	}
 
-	.story-config-progress {
-		flex: 1 1 100%;
-		max-width: none;
-	}
-
 	.story-strip {
 		gap: 0.4rem 0.8rem;
 	}
@@ -2405,14 +2470,21 @@ kbd {
 		flex-wrap: wrap;
 		gap: 0.5rem;
 		padding: 0.5rem 0.65rem;
-		border-radius: 1rem;
+		border-radius: 0.9rem;
+	}
+
+	.test-config-actions {
+		width: 100%;
+		justify-content: flex-end;
+		padding-top: 0.35rem;
+		border-top: 1px solid color-mix(in srgb, var(--typing-sub) 14%, transparent);
 	}
 
 	.test-config-pb {
-		width: 100%;
-		justify-content: center;
-		padding-top: 0.35rem;
-		border-top: 1px solid color-mix(in srgb, var(--typing-sub) 14%, transparent);
+		width: auto;
+		justify-content: flex-end;
+		padding-top: 0;
+		border-top: 0;
 	}
 
 	.config-group [data-slot='toggle-group-item'] {
