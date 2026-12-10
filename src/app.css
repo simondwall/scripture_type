@@ -1978,19 +1978,61 @@ kbd {
 	min-width: 0;
 }
 
-.story-book-picker {
+.story-book-trigger {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.4rem;
-	min-width: 0;
+	gap: 0.42rem;
+	height: 1.95rem;
+	padding: 0 0.5rem;
+	border: 1px solid color-mix(in srgb, var(--typing-sub) 22%, var(--typing-sub-alt));
+	border-radius: 0.5rem;
+	color: var(--typing-text);
+	background: color-mix(in srgb, var(--typing-bg) 32%, var(--typing-sub-alt));
+	font: inherit;
+	cursor: pointer;
+	transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
 }
 
-.story-book-select {
-	width: auto;
-	max-width: 11rem;
-	height: 1.95rem;
-	padding: 0 1.7rem 0 0.5rem;
+.story-book-trigger:hover {
+	border-color: color-mix(in srgb, var(--typing-sub) 42%, var(--typing-sub-alt));
+	background: color-mix(in srgb, var(--typing-bg) 24%, var(--typing-sub-alt));
+}
+
+.story-book-trigger:disabled {
+	cursor: default;
+	opacity: 0.55;
+}
+
+.story-book-trigger > svg {
+	flex: none;
+	color: var(--typing-sub);
+}
+
+.story-book-trigger-label {
+	color: var(--typing-sub);
+	font-family: var(--font-mono);
+	font-size: 0.52rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.story-book-trigger-name {
+	max-width: 9.5rem;
+	overflow: hidden;
 	font-size: 0.78rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.story-book-trigger-percent {
+	padding: 0.08rem 0.34rem;
+	border-radius: 999px;
+	color: var(--typing-main);
+	background: color-mix(in srgb, var(--typing-main) 10%, transparent);
+	font-family: var(--font-mono);
+	font-size: 0.58rem;
+	white-space: nowrap;
 }
 
 .story-count {
@@ -2132,64 +2174,170 @@ kbd {
 	font-size: 0.62rem;
 }
 
-.story-overview-list {
+.story-picker-toolbar {
 	display: flex;
-	flex-direction: column;
-	gap: 0.18rem;
-	max-height: 45vh;
+	align-items: center;
+	gap: 0.6rem;
+}
+
+.story-picker-search {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 0.45rem;
+	height: 2.25rem;
+	padding: 0 0.6rem;
+	border: 1px solid color-mix(in srgb, var(--typing-sub) 24%, var(--typing-sub-alt));
+	border-radius: 0.5rem;
+	color: var(--typing-sub);
+	background: color-mix(in srgb, var(--typing-bg) 42%, var(--typing-sub-alt));
+	transition: border-color 120ms ease;
+}
+
+.story-picker-search:focus-within {
+	border-color: color-mix(in srgb, var(--typing-main) 45%, var(--typing-sub-alt));
+}
+
+.story-picker-search input {
+	width: 100%;
+	min-width: 0;
+	border: 0;
+	outline: 0;
+	color: var(--typing-text);
+	background: transparent;
+	font-family: var(--font-ui);
+	font-size: 0.82rem;
+}
+
+.story-picker-search input::placeholder {
+	color: var(--typing-sub);
+}
+
+.story-picker-filter {
+	flex: none;
+}
+
+.story-book-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.5rem;
+	max-height: 46vh;
 	overflow-y: auto;
 	padding-right: 0.2rem;
 }
 
-.story-book-row {
-	display: grid;
-	grid-template-columns: 1fr auto;
-	align-items: center;
-	gap: 0.25rem;
-	padding: 0.15rem 0.3rem 0.15rem 0.15rem;
-	border: 1px solid transparent;
-	border-radius: 0.45rem;
+.story-book-card {
+	position: relative;
+	min-width: 0;
+	border: 1px solid color-mix(in srgb, var(--typing-sub) 16%, transparent);
+	border-radius: 0.6rem;
+	background: color-mix(in srgb, var(--typing-sub-alt) 14%, transparent);
 	transition: background-color 120ms ease, border-color 120ms ease;
 }
 
-.story-book-row:hover {
-	background: color-mix(in srgb, var(--typing-sub-alt) 55%, transparent);
+.story-book-card:hover {
+	border-color: color-mix(in srgb, var(--typing-sub) 34%, transparent);
+	background: color-mix(in srgb, var(--typing-sub-alt) 30%, transparent);
 }
 
-.story-book-row.current {
-	border-color: color-mix(in srgb, var(--typing-main) 30%, transparent);
-	background: color-mix(in srgb, var(--typing-main) 6%, transparent);
+.story-book-card.current {
+	border-color: color-mix(in srgb, var(--typing-main) 40%, transparent);
+	background: color-mix(in srgb, var(--typing-main) 7%, transparent);
 }
 
-.story-book-main {
-	display: grid;
-	grid-template-columns: minmax(6rem, 11rem) 1fr auto 1rem;
-	align-items: center;
-	gap: 0.65rem;
-	padding: 0.23rem 0.2rem 0.23rem 0.35rem;
+.story-book-card-main {
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+	width: 100%;
+	padding: 0.55rem 0.6rem;
 	border: 0;
-	border-radius: 0.35rem;
+	border-radius: inherit;
 	color: var(--typing-text);
 	background: transparent;
 	text-align: left;
 	cursor: pointer;
 }
 
+.story-book-card-top {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	min-width: 0;
+	padding-right: 1.4rem;
+}
+
+.story-book-name {
+	overflow: hidden;
+	font-size: 0.8rem;
+	font-weight: 500;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.story-book-current {
+	flex: none;
+	padding: 0.08rem 0.32rem;
+	border-radius: 999px;
+	color: var(--typing-main);
+	background: color-mix(in srgb, var(--typing-main) 10%, transparent);
+	font-family: var(--font-mono);
+	font-size: 0.5rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.story-book-card-bottom {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.45rem;
+}
+
+.story-book-card-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	color: var(--typing-main);
+}
+
+.story-book-count {
+	color: var(--typing-sub);
+	font-family: var(--font-mono);
+	font-size: 0.58rem;
+	white-space: nowrap;
+}
+
+.story-book-card.complete .story-book-count,
+.story-book-card.complete .story-book-percent {
+	color: var(--typing-main);
+}
+
+.story-book-percent {
+	color: var(--typing-sub);
+	font-family: var(--font-mono);
+	font-size: 0.58rem;
+	white-space: nowrap;
+}
+
 .story-book-reset {
+	position: absolute;
+	top: 0.3rem;
+	right: 0.3rem;
 	display: grid;
 	place-items: center;
-	width: 1.7rem;
-	height: 1.7rem;
+	width: 1.45rem;
+	height: 1.45rem;
 	border: 1px solid transparent;
 	border-radius: 0.35rem;
 	color: var(--typing-sub);
 	background: transparent;
 	cursor: pointer;
-	opacity: 0;
+	opacity: 0.45;
 	transition: opacity 120ms ease, color 120ms ease, background-color 120ms ease;
 }
 
-.story-book-row:hover .story-book-reset,
+.story-book-card:hover .story-book-reset,
 .story-book-reset:focus-visible {
 	opacity: 1;
 }
@@ -2204,28 +2352,12 @@ kbd {
 	opacity: 0;
 }
 
-.story-book-name {
-	overflow: hidden;
-	font-size: 0.8rem;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.story-book-count {
+.story-picker-empty {
+	margin: 0;
+	padding: 1.5rem;
 	color: var(--typing-sub);
-	font-family: var(--font-mono);
-	font-size: 0.6rem;
-	white-space: nowrap;
-}
-
-.story-book-row.complete .story-book-count {
-	color: var(--typing-main);
-}
-
-.story-book-check {
-	display: grid;
-	place-items: center;
-	color: var(--typing-main);
+	font-size: 0.8rem;
+	text-align: center;
 }
 
 .story-overview-actions {
@@ -2338,12 +2470,25 @@ kbd {
 		grid-column: 1 / -1;
 	}
 
-	.story-book-row {
-		grid-template-columns: 1fr auto;
+	.story-picker-toolbar {
+		flex-wrap: wrap;
 	}
 
-	.story-book-main {
-		grid-template-columns: minmax(5rem, 8rem) 1fr auto 1rem;
+	.story-picker-search {
+		flex: 1 1 100%;
+	}
+
+	.story-picker-filter {
+		width: 100%;
+	}
+
+	.story-book-grid {
+		grid-template-columns: 1fr;
+		max-height: 48vh;
+	}
+
+	.story-book-trigger-name {
+		max-width: 6.5rem;
 	}
 
 	.story-book-reset {

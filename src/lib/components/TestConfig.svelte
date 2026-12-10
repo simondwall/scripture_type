@@ -1,16 +1,14 @@
 <script lang="ts">
-  import { CaseSensitive, Map, SlidersHorizontal, TriangleAlert } from '@lucide/svelte'
+  import { CaseSensitive, SlidersHorizontal, TriangleAlert } from '@lucide/svelte'
   import { ToggleGroup, ToggleGroupItem } from '$lib/components/ui/toggle-group'
   import { Separator } from '$lib/components/ui/separator'
   import { test } from '$lib/engine/session.svelte'
   import { round } from '$lib/engine/metrics'
   import { pbs } from '$lib/stores/pbs.svelte'
-  import { story } from '$lib/stores/story.svelte'
   import FailDialog from './FailDialog.svelte'
   import FilterDialog from './FilterDialog.svelte'
   import OptionsMenu from './OptionsMenu.svelte'
   import StoryConfig from './StoryConfig.svelte'
-  import StoryOverview from './StoryOverview.svelte'
   import TextOptionsDialog from './TextOptionsDialog.svelte'
   import {
     amountForSettings,
@@ -25,17 +23,10 @@
   let filterOpen = $state(false)
   let failOpen = $state(false)
   let textOpen = $state(false)
-  let overviewOpen = $state(false)
 
   const amount = $derived(amountForSettings(settings.value))
   const pb = $derived(pbs.get(settings.value.mode, amount))
   const options = $derived(settings.value.mode === 'time' ? TIME_OPTIONS : WORD_OPTIONS)
-  const nf = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 })
-  const overallCompleted = $derived(story.totalCompleted())
-  const overallTotal = $derived(test.index?.totals.verses ?? 0)
-  const overallPercent = $derived(
-    overallTotal ? Math.min(100, (overallCompleted / overallTotal) * 100) : 0,
-  )
 
   const menuItems = $derived([
     ...(settings.value.playMode === 'freeplay'
@@ -63,17 +54,6 @@
       icon: TriangleAlert,
       active: settings.value.failAccuracy > 0,
     },
-    ...(settings.value.playMode === 'story'
-      ? [
-          {
-            id: 'overview',
-            label: 'Fortschritt & Bücher',
-            value: `${nf.format(overallPercent)} %`,
-            icon: Map,
-            active: false,
-          },
-        ]
-      : []),
   ])
 
   function setPlayMode(value: string) {
@@ -124,7 +104,6 @@
     if (id === 'filter') filterOpen = true
     else if (id === 'text') textOpen = true
     else if (id === 'fail') failOpen = true
-    else if (id === 'overview') overviewOpen = true
   }
 </script>
 
@@ -198,8 +177,6 @@
 
 {#if settings.value.playMode === 'freeplay'}
   <FilterDialog bind:open={filterOpen} />
-{:else}
-  <StoryOverview bind:open={overviewOpen} />
 {/if}
 <TextOptionsDialog bind:open={textOpen} />
 <FailDialog bind:open={failOpen} />
