@@ -78,5 +78,8 @@
       <kbd>Tab</kbd>
       <span>neuer Abschnitt</span>
     {/if}
+    <span class="shortcut-sep">·</span>
+    <kbd>Esc</kbd>
+    <span>wiederholen</span>
   </div>
 {/if}

@@ -68,6 +68,29 @@
 
   function handleGlobalKeydown(event: KeyboardEvent) {
     if (event.defaultPrevented) return
+
+    if (event.key === 'Escape') {
+      if (themeOpen || aboutOpen) return
+      if (document.querySelector('[data-slot="dialog-content"][data-state="open"]')) return
+      if (document.querySelector('.options-menu')) return
+      if (view === 'stats') {
+        event.preventDefault()
+        closeStats()
+        return
+      }
+      if (
+        test.status !== 'ready' &&
+        test.status !== 'running' &&
+        test.status !== 'finished' &&
+        test.status !== 'failed'
+      ) {
+        return
+      }
+      event.preventDefault()
+      test.retrySame()
+      return
+    }
+
     if (view === 'stats') return
     if (event.key !== 'Tab' || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
       return

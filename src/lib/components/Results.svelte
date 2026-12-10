@@ -281,6 +281,9 @@
           nächster Abschnitt
         {/if}
       </span>
+      <span class="shortcut-sep">·</span>
+      <kbd>Esc</kbd>
+      <span>wiederholen</span>
     </div>
   </div>
 {/if}
