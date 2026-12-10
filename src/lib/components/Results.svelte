@@ -282,7 +282,7 @@
         {/if}
       </span>
       <span class="shortcut-sep">·</span>
-      <kbd>Esc</kbd>
+      <kbd>Strg/⌘ + Enter</kbd>
       <span>wiederholen</span>
     </div>
   </div>

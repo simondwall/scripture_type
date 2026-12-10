@@ -37,7 +37,8 @@ Tailwind CSS und shadcn-svelte. Läuft vollständig statisch auf GitHub Pages.
 | Taste | Funktion |
 | --- | --- |
 | `Tab` | neuer Abschnitt (startet einen neuen Test) |
-| `Esc` | aktuellen Test wiederholen (bei offenem Dialog: Dialog schließen) |
+| `Strg`/`⌘` + `Enter` | aktuellen Test wiederholen |
+| `Esc` | Dialog schließen |
 | `Backspace` | Zeichen löschen |
 | `Opt`/`Strg` + `Backspace` | ganzes Wort löschen |
 
