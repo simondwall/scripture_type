@@ -2514,9 +2514,141 @@ kbd {
 	display: flex;
 	flex-direction: column;
 	gap: 1.15rem;
-	max-height: min(56vh, 24rem);
+	max-height: min(64vh, 30rem);
 	overflow-y: auto;
 	padding-right: 0.25rem;
+}
+
+.data-status {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 0.45rem 0.55rem;
+	border: 1px solid color-mix(in srgb, var(--typing-sub) 18%, transparent);
+	border-radius: 0.45rem;
+	background: color-mix(in srgb, var(--typing-sub-alt) 18%, transparent);
+	font-size: 0.72rem;
+	color: var(--typing-sub);
+}
+
+.data-status-dot {
+	width: 0.42rem;
+	height: 0.42rem;
+	flex: none;
+	border-radius: 999px;
+	background: var(--typing-sub);
+}
+
+.data-status.persistent .data-status-dot {
+	background: var(--typing-main);
+}
+
+.data-status.warning .data-status-dot {
+	background: var(--typing-error);
+}
+
+.data-status-label {
+	font-family: var(--font-mono);
+	font-size: 0.58rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.data-status strong {
+	color: var(--typing-text);
+	font-weight: 500;
+}
+
+.data-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+}
+
+.data-file-input {
+	display: none;
+}
+
+.data-subsection {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	padding-top: 0.75rem;
+	border-top: 1px solid color-mix(in srgb, var(--typing-sub) 12%, transparent);
+}
+
+.data-subsection h4 {
+	margin: 0;
+	color: var(--typing-text);
+	font-family: var(--font-ui);
+	font-size: 0.76rem;
+	font-weight: 600;
+}
+
+.data-subsection p {
+	margin: 0;
+	font-size: 0.78rem;
+	line-height: 1.55;
+	color: var(--typing-sub);
+}
+
+.data-instructions {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	margin: 0;
+	padding-left: 1.1rem;
+	color: var(--typing-sub);
+	font-size: 0.76rem;
+	line-height: 1.5;
+}
+
+.data-instructions strong {
+	color: var(--typing-text);
+	font-weight: 500;
+}
+
+.data-subsection .data-success {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	color: var(--typing-main);
+}
+
+.data-message {
+	margin: 0;
+	font-size: 0.72rem;
+	line-height: 1.5;
+}
+
+.data-message.success {
+	color: var(--typing-main);
+}
+
+.data-message.error {
+	color: var(--typing-error);
+}
+
+.data-import-confirm {
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+	padding: 0.65rem 0.7rem;
+	border: 1px solid color-mix(in srgb, var(--typing-main) 22%, transparent);
+	border-radius: 0.5rem;
+	background: color-mix(in srgb, var(--typing-main) 5%, transparent);
+}
+
+.data-import-confirm p {
+	margin: 0;
+	font-size: 0.76rem;
+	line-height: 1.5;
+	color: var(--typing-sub);
+}
+
+.data-import-confirm strong {
+	color: var(--typing-text);
+	font-weight: 500;
 }
 
 .about-sections section {

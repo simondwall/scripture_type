@@ -14,6 +14,8 @@ Tailwind CSS und shadcn-svelte. Läuft vollständig statisch auf GitHub Pages.
 - **Statistik**: Fehlerquote und Anschlagzeit pro Taste, Buchstabenpaar,
   Umschalt-Kombination und Wort sowie Ø WPM der letzten 10 gewerteten Tests –
   getrennt für freies Tippen und Story
+- **Datenhoheit**: Installationshinweise für Home-Bildschirm/Dock, Anzeige des
+  Browser-Speicherstatus sowie JSON-Export/Import für alle lokalen Daten
 - **Versfilter**: ganze Bibel, Altes/Neues Testament oder ein einzelnes Buch;
   zusätzlich nach Verslänge (kurz 1–17, mittel 18–29, lang 30+ Wörter)
 - **Abbruchbedingung**: Test endet automatisch, wenn die Genauigkeit unter
@@ -92,6 +94,26 @@ eingesetzten Bibliotheken unter MIT. Die vollständigen Hinweise stehen in
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) und auf der ausgelieferten
 Seite `/licenses`. Die Farbschemata sind eigenständige Paletten; ScriptureType
 ist ein unabhängiges Projekt ohne Verbindung zu Monkeytype.
+
+## Datenspeicherung und Safari
+
+Alle Fortschritte, Bestleistungen, Statistiken und Einstellungen liegen im
+`localStorage` des Browsers. In Safari können script-writable Website-Daten nach
+sieben Tagen Safari-Nutzung ohne Interaktion gelöscht werden. Die Installation
+als Web-App (Home-Bildschirm bzw. Dock) ist von dieser Löschung ausgenommen.
+
+Unter **Über die App → Deine Daten** gibt es deshalb:
+
+- eine Anzeige des Browser-Speicherstatus und, wo unterstützt, die Aktion
+  **Dauerhaft speichern** (`navigator.storage.persist()`),
+- Hinweise zur Installation als Web-App,
+- **Daten exportieren** und **Daten importieren** als versioniertes
+  JSON-Backup für Einstellungen, Bestleistungen, Story-Fortschritt und Statistik.
+
+`persist()` hilft gegen Speicherdruck, ist in Safari aber keine Garantie gegen
+die 7-Tage-Löschung. Für die Übertragung in die installierte Web-App sollten die
+Daten vorher exportiert und dort wieder importiert werden, da Safari den
+App-Speicher getrennt hält.
 
 ## GitHub Pages
 

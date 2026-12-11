@@ -8,7 +8,8 @@
     DialogTitle,
   } from '$lib/components/ui/dialog'
   import { Button } from '$lib/components/ui/button'
-  import { BookOpen, FileText, HardDrive, Keyboard } from '@lucide/svelte'
+  import { BookOpen, FileText, Keyboard } from '@lucide/svelte'
+  import DataSafety from './DataSafety.svelte'
 
   let { open = $bindable(false) }: { open: boolean } = $props()
 
@@ -52,16 +53,7 @@
         </p>
       </section>
 
-      <section>
-        <h3><HardDrive size={16} /> Deine Daten</h3>
-        <p>
-          Farbschema, Testart und Bestleistungen liegen ausschließlich im
-          <code>localStorage</code> deines Browsers. Es gibt keine Konten, keine Analyse und
-          keine Übertragung an Dritte. Wenn du die Websitedaten löschst, sind auch deine
-          Bestleistungen weg. Das gilt ebenfalls für die Tipp-Statistik und den
-          Story-Fortschritt.
-        </p>
-      </section>
+      <DataSafety />
 
       <section>
         <h3><Keyboard size={16} /> Tastenkürzel</h3>

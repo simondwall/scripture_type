@@ -7,6 +7,7 @@
   import TestScreen from '$lib/components/TestScreen.svelte'
   import ThemePicker from '$lib/components/ThemePicker.svelte'
   import { test } from '$lib/engine/session.svelte'
+  import { isStandaloneWebApp, persistence } from '$lib/stores/persistence.svelte'
   import {
     amountForSettings,
     filterFromSettings,
@@ -38,6 +39,16 @@
         preprocess: preprocessingFromSettings(settings.value),
       })
     }
+
+    void persistence.refresh().then(() => {
+      if (
+        isStandaloneWebApp() &&
+        persistence.status === 'best-effort' &&
+        persistence.canRequest
+      ) {
+        void persistence.request()
+      }
+    })
   })
 
   // Keep the persisted book in sync when story mode advances to the next book.
