@@ -19,6 +19,7 @@
   const activeIndex = $derived(test.activeIndex)
   const currentTyped = $derived(test.typed[test.activeIndex] ?? '')
   const loading = $derived(test.status === 'loading')
+  const finished = $derived(test.status === 'finished' || test.status === 'failed')
 
   function focusInput() {
     inputEl?.focus({ preventScroll: true })
@@ -172,7 +173,8 @@
           <Word
             {word}
             typed={test.typed[i] ?? ''}
-            active={i === test.activeIndex}
+            active={i === test.activeIndex && !finished}
+            passed={i < test.activeIndex || (i === test.activeIndex && finished)}
             index={i}
           />
         {/each}
