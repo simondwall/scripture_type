@@ -12,6 +12,7 @@
   } from '$lib/components/ui/dialog'
   import { ToggleGroup, ToggleGroupItem } from '$lib/components/ui/toggle-group'
   import { test } from '$lib/engine/session.svelte'
+  import { formatWholeBiblePercent } from '$lib/format'
   import { preprocessingFromSettings, settings } from '$lib/stores/settings.svelte'
   import { story } from '$lib/stores/story.svelte'
 
@@ -142,7 +143,7 @@
           <span style:width={`${overallPercent}%`}></span>
         </div>
         <div class="story-overview-facts">
-          <span>{percentLabel(overallPercent)}</span>
+          <span>{formatWholeBiblePercent(overallPercent)}</span>
           <span>{nf.format(booksCompleted)} von 66 Büchern abgeschlossen</span>
         </div>
       </div>

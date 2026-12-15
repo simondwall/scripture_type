@@ -1,6 +1,7 @@
 <script lang="ts">
   import { test } from '$lib/engine/session.svelte'
   import { formatDuration } from '$lib/engine/metrics'
+  import { formatWholeBiblePercent } from '$lib/format'
   import { pbs } from '$lib/stores/pbs.svelte'
   import {
     amountForSettings,
@@ -175,8 +176,11 @@
           >
             <span style:width={`${overallPercent}%`}></span>
           </div>
-          <span class="story-count">
-            {nf0.format(story.overallCompleted)} / {nf0.format(story.overallVerses)}
+          <span class="story-result-value">
+            <span class="story-count">
+              {nf0.format(story.overallCompleted)} / {nf0.format(story.overallVerses)}
+            </span>
+            <span class="story-result-percent">{formatWholeBiblePercent(overallPercent)}</span>
           </span>
         </div>
         {#if story.bibleFinished}

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { StoryContext } from '$lib/engine/session.svelte'
+  import { formatWholeBiblePercent } from '$lib/format'
 
   let { context }: { context: StoryContext } = $props()
 
@@ -45,8 +46,11 @@
     >
       <span style:width={`${overallPercent}%`}></span>
     </div>
-    <span class="story-strip-count">
-      {nf.format(context.overallCompleted)} / {nf.format(context.overallVerses)}
+    <span class="story-strip-value">
+      <span class="story-strip-count">
+        {nf.format(context.overallCompleted)} / {nf.format(context.overallVerses)}
+      </span>
+      <span class="story-strip-percent">{formatWholeBiblePercent(overallPercent)}</span>
     </span>
   </div>
 </div>

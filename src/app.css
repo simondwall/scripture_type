@@ -2103,6 +2103,20 @@ kbd {
 	white-space: nowrap;
 }
 
+.story-strip-value {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 0.08rem;
+}
+
+.story-strip-percent {
+	color: var(--typing-main);
+	font-family: var(--font-mono);
+	font-size: 0.6rem;
+	white-space: nowrap;
+}
+
 .verse-story {
 	padding: 0.12rem 0.42rem;
 	border: 1px solid color-mix(in srgb, var(--typing-main) 32%, transparent);
@@ -2148,6 +2162,20 @@ kbd {
 	font-size: 0.7rem;
 }
 
+.story-result-value {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 0.08rem;
+}
+
+.story-result-percent {
+	color: var(--typing-main);
+	font-family: var(--font-mono);
+	font-size: 0.6rem;
+	white-space: nowrap;
+}
+
 .story-overview {
 	display: flex;
 	flex-direction: column;
@@ -2173,6 +2201,7 @@ kbd {
 
 .story-overview-facts {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
 	gap: 0.75rem;
 	color: var(--typing-sub);
