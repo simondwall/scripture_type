@@ -1318,10 +1318,12 @@ kbd {
 	gap: 1.1rem;
 }
 
-/* The generated shadcn switch variants do not win against our unlayered
-   theme styles, so give the control explicit themed states. */
+/* The generated shadcn switch colour variants do not win against our
+   unlayered theme styles, so give the control explicit themed colours.
+   The thumb position comes from the component's Tailwind `translate`
+   classes; do not override it with `transform`, or both offsets stack. */
 [data-slot='switch'] {
-	background: color-mix(in srgb, var(--typing-sub-alt) 82%, transparent);
+	background: color-mix(in srgb, var(--typing-sub-alt) 82%, transparent) !important;
 }
 
 [data-slot='switch'][data-state='checked'] {
@@ -1329,12 +1331,11 @@ kbd {
 }
 
 [data-slot='switch'] [data-slot='switch-thumb'] {
-	background: var(--typing-text);
+	background: var(--typing-text) !important;
 }
 
 [data-slot='switch'][data-state='checked'] [data-slot='switch-thumb'] {
-	background: var(--typing-bg);
-	transform: translateX(calc(100% - 2px)) !important;
+	background: var(--typing-bg) !important;
 }
 
 .preprocess-options {
